@@ -27,6 +27,13 @@ export const verrijk = (spelbeeld) => (g, i) => {
     info: (g.min === g.max ? g.min : g.min + ' tot ' + g.max) + ' spelers' + (g.lang ? ', ' + (g.kort && g.kort < g.lang ? g.kort + ' tot ' : '') + g.lang + ' min' : '')
   };
 };
+// De drie zeshoeken in het midden van de startpagina. Datum en uur komen uit de agenda, de woorden uit het beheer.
+export const ZESTEKST = { uurBoven: 'Vanaf', uurMidden: '', uurOnder: 'uur', inkomBoven: 'Inkom', inkom: '', inkomOnder: '' };
+export const zesTekst = (inst, v) => {
+  const t = Object.fromEntries(Object.keys(ZESTEKST).map((k) => [k, inst[k] ?? ZESTEKST[k]]));
+  const klok = v && v.van ? (v.van.endsWith(':00') ? '' + +v.van.slice(0, 2) : v.van.replace(':', '.')) : '';
+  return { dag: v ? '' + +v.datum.slice(8) : '?', maand: v ? maandLang(v.datum) : '', wit: [[t.uurBoven, t.uurMidden || klok, t.uurOnder], [t.inkomBoven, t.inkom, t.inkomOnder]].map(([boven, midden, onder]) => ({ boven, midden, onder, maat: midden.length > 7 ? 21 : midden.length > 5 ? 26 : 42, toon: !!midden })) };
+};
 // Hoe kleiner, hoe meer twee spellen op elkaar lijken: moeilijkheid, speelduur en aantal spelers.
 export const verschil = (a, b) => 1.5 * Math.abs((a.w || 2) - (b.w || 2)) + Math.abs(Math.log2((a.lang || 45) / (b.lang || 45))) + 0.3 * Math.abs(a.min - b.min) + 0.15 * Math.abs(Math.min(a.max, 10) - Math.min(b.max, 10));
 

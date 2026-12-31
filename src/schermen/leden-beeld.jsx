@@ -1,14 +1,12 @@
 import { beeld } from '../beeld.js';
-import { Gezicht } from '../delen.jsx';
+import { ZesMidden, Gezicht } from '../delen.jsx';
 
 export const StartV = ($) => <>
 <section style="padding: 0 0 22px; display: flex; flex-direction: column; gap: 14px">
 <div style="padding: 0 20px; display: flex; flex-direction: column"><h1 style="font-size: 40px; color: #2e1c12">{$.titel}</h1><p style="font-family: Caveat, cursive; font-weight: 700; font-size: 24px; line-height: 1.1; color: #2e1c12">{$.ondertitel}</p></div>
 <div style="height: 366px; overflow: hidden"><div style="position: relative; width: 390px; height: 366px; left: 50%; margin-left: -195px">
 {$.zeshoeken.map((z) => <div class="hex" style={`position: absolute; left: ${z.x}px; top: ${z.y}px; width: 136px; height: 118px`}><img src={z.src} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" /></div>)}
-<div class="hex tekst" style="left: 73px; top: 124px; background: #c0305a"><span style="font-size: 56px; color: #ffffff">{$.dag}</span><span style={`font-size: ${$.maand.length > 8 ? 21 : 25}px; color: #ffffff`}>{$.maand}</span></div>
-{$.uurGroot && <div class="hex tekst" style="left: 181px; top: 62px; background: #ffffff"><span style="font-size: 19px; color: #2e1c12">Vanaf</span><span style="font-size: 42px; color: #1e7090">{$.uurGroot}</span><span style="font-size: 19px; color: #2e1c12">uur</span></div>}
-{$.inkom && <div class="hex tekst" style="left: 181px; top: 186px; background: #ffffff"><span style="font-size: 19px; color: #2e1c12">Inkom</span><span style={`font-size: ${$.inkom.length > 5 ? 26 : 42}px; color: #1e7090`}>{$.inkom}</span></div>}
+<ZesMidden m={$.midden} />
 </div></div>
 {$.kanKomen && <button type="button" onClick={$.komToggle} aria-pressed={$.kom} style="margin: 0 20px; min-height: 52px; border: 0; border-radius: 12px; background: #1e7090; color: #ffffff; font-weight: 800; font-size: 18px">{$.komLabel}</button>}
 </section>

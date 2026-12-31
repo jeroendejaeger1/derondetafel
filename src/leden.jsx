@@ -52,7 +52,7 @@ function leden() {
   return {
     titel: v ? inst.titel || 'Volgende spelavond' : 'De Ronde Tafel', ondertitel: v ? `${H.hoofd(H.datumLang(v.datum))}, ${kom ? 'tot dan!' : 'kom je ook?'}` : 'De volgende spelavond volgt snel.',
     zeshoeken: PLEK.map(([x, y], i) => ({ x, y, src: metBeeld.length ? metBeeld[(i * 7 + 2) % metBeeld.length].beeld : beeld('hout') })),
-    dag: v ? +v.datum.slice(8) : '?', maand: v ? H.maandLang(v.datum) : '', uurGroot: v && v.van ? (v.van.endsWith(':00') ? +v.van.slice(0, 2) : v.van.replace(':', '.')) : '', inkom: inst.inkom || '',
+    midden: H.zesTekst(inst, v),
     kanKomen: !!v && X.toont('aankondiging'), kom: !!kom, komLabel: kom ? 'Je komt. Tik om te annuleren' : 'Ik kom', komToggle: () => { set({ wv: false, wz: '' }); doe(() => (kom ? X.komNiet() : X.kom())); },
     heeftKomst: !!v && ((!!kom && voorkeur) || kv.length > 0),
     wensVraag: voorkeur && !!kom && !kom.keuze && !U.wv, wensJa: () => set({ wv: true }), wensNee: () => doe(() => X.kom('geen')), wensKies: voorkeur && !!kom && U.wv && !kom.keuze, wz: U.wz || '', wzW: veld('wz'),

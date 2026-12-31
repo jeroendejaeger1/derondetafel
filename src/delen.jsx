@@ -10,6 +10,10 @@ export const Gezicht = ({ wie }) => wie.foto
 export const gezicht = (uid) => ({ pion: X.lidVan(uid).pion, foto: X.fotoVan(uid) });
 
 const LEEG = { soort: 'spelavond', titel: 'Spelavond', datum: '', van: '20:00', tot: '', plaats: '', tekst: '', affiche: 0 };
+export const ZesMidden = ({ m }) => <>
+  <div class="hex tekst" style="left: 73px; top: 124px; background: #c0305a"><span style="font-size: 56px; color: #ffffff">{m.dag}</span><span style={`font-size: ${m.maand.length > 8 ? 21 : 25}px; color: #ffffff`}>{m.maand}</span></div>
+  {m.wit.map((w, i) => w.toon && <div class="hex tekst" style={`left: 181px; top: ${62 + 124 * i}px; background: #ffffff`}><span style="font-size: 19px; color: #2e1c12">{w.boven}</span><span style={`font-size: ${w.maat}px; color: #1e7090`}>{w.midden}</span><span style="font-size: 19px; color: #2e1c12">{w.onder}</span></div>)}
+</>;
 export function ActiviteitVorm({ bewerk, klaar }) {
   const [a, zetA] = useState(bewerk ? { ...LEEG, ...bewerk } : LEEG), [meld, zetMeld] = useState(''), [bestand, zetBestand] = useState(null), [bezig, zetBezig] = useState(false), [ronde, zetRonde] = useState(0);
   const w = (n) => (e) => zetA({ ...a, [n]: e.target.value });
