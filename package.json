@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "proef": "BASIS=/ VITE_EMULATOR=1 vite build --outDir /tmp/proef --emptyOutDir",
-    "test:regels": "node --test test/*.test.js"
+    "test:regels": "node --test test/*.test.js",
+    "test:agenda": "node --test test/agenda.test.js"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "^6.0.2",
