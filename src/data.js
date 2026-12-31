@@ -203,7 +203,9 @@ export const teKoop = (id) => setDoc(R('tweedehands', id), { prijs: null, voor: 
 export const nietTeKoop = (id) => deleteDoc(R('tweedehands', id));
 export const zetPrijs = (id, prijs) => updateDoc(R('tweedehands', id), { prijs });
 export const zetVerkocht = (id, verkocht) => updateDoc(R('tweedehands', id), { verkocht });
-export const zetTop5 = (spellen) => setDoc(R('top5', ikId()), { spellen });
+// Meteen tonen en steeds van de laatste stand vertrekken, anders gaat er bij snel tikken een keuze verloren.
+export const zetTop5 = (spellen) => { zet({ top5: { ...D.top5, [ikId()]: spellen } }); return setDoc(R('top5', ikId()), { spellen }); };
+export const wisselTop5 = (id) => { const t = D.top5[ikId()] || []; return t.includes(id) ? zetTop5(t.filter((x) => x !== id)) : t.length < 5 ? zetTop5([...t, id]) : Promise.resolve(); };
 
 // ---------- beheer ----------
 export function volgBeheer() {

@@ -10,6 +10,7 @@ import { beeld, PIONNEN } from './beeld.js';
 import { Installeren, isApp } from './delen.jsx';
 import { Gsm } from './leden.jsx';
 import { Beheer } from './beheer.jsx';
+import './vers.js';
 
 const FOUT = {
   'auth/invalid-credential': 'Dat mailadres of wachtwoord klopt niet.', 'auth/wrong-password': 'Dat mailadres of wachtwoord klopt niet.', 'auth/user-not-found': 'Dat mailadres of wachtwoord klopt niet.',
