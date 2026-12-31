@@ -66,7 +66,7 @@ function alsLid() {
   luister('berichten', query(C('berichten'), orderBy('tijd', 'desc'), limit(30)), (s) => zet({ berichten: rij(s) }));
   luister('tweede', C('tweedehands'), (s) => zet({ tweede: Object.fromEntries(rij(s).map((x) => [x.id, x])) }));
   luister('top5', C('top5'), (s) => { zet({ top5: Object.fromEntries(rij(s).map((x) => [x.id, x.spellen])) }); });
-  luister('vrienden', query(C('vrienden'), where('leden', 'array-contains', u)), (s) => { zet({ vrienden: rij(s).map((v) => ({ ...v, wie: v.leden.find((x) => x !== u) })) }); volgKomst(); });
+  luister('vrienden', query(C('vrienden'), where('leden', 'array-contains', u)), (s) => { zet({ vrienden: s.docs.map((d) => { const v = d.data(); return { ...v, id: d.id, wie: v.leden.find((x) => x !== u), wacht: d.metadata.hasPendingWrites }; }) }); volgKomst(); }, { includeMetadataChanges: true });
   luister('partijen', query(C('partijen'), where('spelers', 'array-contains', u)), (s) => zet({ partijen: rij(s).sort((a, b) => b.datum.localeCompare(a.datum)) }));
 }
 export const google = () => signInWithPopup(auth, new GoogleAuthProvider());
@@ -156,7 +156,8 @@ let volgt = '';
 function volgKomst() {
   const a = volgende(); if (!a) return;
   if (volgt !== a.id) { for (const k of Object.keys(subs)) if (k.startsWith('k:')) stop(k); volgt = a.id; D.komst = null; D.vriendKomst = {}; }
-  const vr = vriendIds();
+  // Pas volgen als de server de vriendschap kent, anders weigert ze en blijft de vriend onzichtbaar.
+  const vr = D.vrienden.filter((v) => v.ok && !v.wacht).map((v) => v.wie);
   luister('k:ik', R('komst', a.id, 'leden', ikId()), (s) => zet({ komst: s.exists() ? s.data() : null }));
   for (const k of Object.keys(subs)) if (k.startsWith('k:v:') && !vr.includes(k.slice(4))) { stop(k); const n = { ...D.vriendKomst }; delete n[k.slice(4)]; zet({ vriendKomst: n }); }
   for (const v of vr) luister('k:v:' + v, R('komst', a.id, 'leden', v), (s) => { const n = { ...D.vriendKomst }; if (s.exists()) n[v] = s.data(); else delete n[v]; zet({ vriendKomst: n }); });

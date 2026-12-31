@@ -55,13 +55,14 @@ export const BTwV = ($) => <>
 <section style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
 <button type="button" onClick={$.naarBestuur} style="align-self: flex-start; min-height: 44px; padding: 0 14px; border: 2px solid var(--k); border-radius: 12px; background: #ffffff; font-weight: 600">Terug naar bestuur</button>
 <h1 style="font-size: 40px">2dehands</h1>
-<p>Pas de prijs aan of duid aan dat een spel verkocht is.</p>
-{$.bVerkoop.map((v) => <><div style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #d8e3e6"><div><strong style="font-size: 17px">{v.naam}</strong><p style="color: #5b4a40">{v.info}</p></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><label style="display: flex; align-items: center; gap: 8px; font-weight: 600">Prijs in euro <input type="number" min="0" value={v.prijs} onChange={v.prijsW} style="width: 76px; min-height: 44px; box-sizing: border-box; padding: 0 10px; border: 2px solid #6f929d; border-radius: 10px; font-size: 16px" /></label><button type="button" onClick={v.verkocht} style="min-height: 44px; padding: 0 14px; border: 2px solid var(--k); border-radius: 12px; background: #ffffff; font-weight: 600">{v.verkochtL}</button></div></div></>)}
+<p>Pas de prijs aan, duid aan dat een spel verkocht is of haal het uit de verkoop.</p>
+{$.bVerkoop.map((v) => <><div style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #d8e3e6"><div><strong style="font-size: 17px">{v.naam}</strong><p style="color: #5b4a40">{v.info}</p></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><label style="display: flex; align-items: center; gap: 8px; font-weight: 600">Prijs in euro <input type="number" min="0" value={v.prijs} onChange={v.prijsW} style="width: 76px; min-height: 44px; box-sizing: border-box; padding: 0 10px; border: 2px solid #6f929d; border-radius: 10px; font-size: 16px" /></label><button type="button" onClick={v.verkocht} style="min-height: 44px; padding: 0 14px; border: 2px solid var(--k); border-radius: 12px; background: #ffffff; font-weight: 600">{v.verkochtL}</button></div><button type="button" class="rand" onClick={v.weg} style="align-self: flex-start">{v.wegL}</button></div></>)}
 <p role="status">{$.bTwMeld}</p>
 {!$.bVerkoop.length && <p>Er staan geen spellen te koop.</p>}
 <h2 style="font-size: 27px">Nog een spel verkopen</h2>
 <label for="btwz" style="font-weight: 600">Zoek een spel</label><input id="btwz" type="search" class="veld" value={$.btwz} onInput={$.btwzW} style="margin-top: -8px" />
 <div style="display: flex; flex-wrap: wrap; gap: 8px">{$.bTwKeuze.map((k) => <button type="button" class="rand" onClick={k.kies}>{k.naam}</button>)}</div>
+{$.bVerkocht.length > 0 && <><h2 style="font-size: 27px">Verkocht</h2>{$.bVerkocht.map((v) => <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><strong>{v.naam}</strong><button type="button" class="rand" onClick={v.terug}>Toch niet verkocht</button></div>)}</>}
 </section>
 </>;
 
