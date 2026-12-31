@@ -1,5 +1,5 @@
 // De Ronde Tafel: houdt een Google Agenda en de agenda van de clubapp gelijk, in beide richtingen.
-// 1. Vul hieronder de naam van je agenda in, precies zoals ze in Google Agenda heet.
+// 1. Vul hieronder de naam van je agenda in, precies zoals in Google Agenda. Het mailadres van de agenda mag ook.
 // 2. Voer eerst "stap1_voorbeeld" uit: dat toont wat er zou gebeuren en wijzigt niets.
 // 3. Klopt het? Voer dan "stap2_start" uit. Daarna loopt alles vanzelf, om het kwartier.
 // Een afspraak die in Google Agenda op "Prive" staat, komt nooit in de app.
@@ -100,7 +100,7 @@ function zetGelijk(proef) {
 // ---- Google Agenda ----
 function zoekAgenda() {
   var lijst = Calendar.CalendarList.list({ maxResults: 250 }).items || [], n = plat(AGENDA_NAAM);
-  var g = lijst.filter(function (c) { return plat(c.summaryOverride || c.summary) === n || plat(c.summary) === n; });
+  var g = lijst.filter(function (c) { return plat(c.summaryOverride || c.summary) === n || plat(c.summary) === n || plat(c.id) === n; });
   if (g.length !== 1) throw new Error((g.length ? 'Er zijn meerdere agenda\'s' : 'Ik vind geen agenda') + ' met de naam "' + AGENDA_NAAM + '". Jouw agenda\'s: ' + lijst.map(function (c) { return c.summary; }).join(', '));
   if (g[0].accessRole !== 'owner' && g[0].accessRole !== 'writer') throw new Error('Je mag deze agenda alleen bekijken, niet wijzigen.');
   return g[0].id;

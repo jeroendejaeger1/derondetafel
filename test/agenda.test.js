@@ -34,6 +34,7 @@ beforeEach(async () => {
 const A = over(20), avond = (id, o = {}) => G.zetApp(id, { soort: 'spelavond', titel: 'Spelavond', datum: A, van: '20:00', tot: '', plaats: '', tekst: '', affiche: 0, ...o });
 const T = (d, u) => ({ dateTime: `${d}T${u}:00${zone(d)}` });
 
+test('agenda zoeken op naam of mailadres', () => { for (const x of ['de ronde tafel', 'C']) { G.AGENDA_NAAM = x; assert.equal(G.zoekAgenda(), 'c'); } G.AGENDA_NAAM = 'Anders'; assert.throws(() => G.zoekAgenda(), /Ik vind geen agenda/); });
 test('voorbeeld wijzigt niets', () => { avond('a'); zet('e', { summary: 'Quiz', start: { date: over(5) }, end: { date: over(6) } }); assert.equal(run(true).length, 3); assert.equal(Object.keys(app()).length, 1); assert.equal(Object.keys(ev).length, 1); assert.deepEqual(props, {}); });
 test('nieuw in beide richtingen, daarna rustig', () => {
   avond('a'); zet('e', { summary: 'Quiz', location: 'Bib', description: '<b>Leuk</b><br>Kom &amp; speel', start: T(over(5), '19:30'), end: T(over(5), '22:00') });
