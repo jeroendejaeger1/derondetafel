@@ -1,0 +1,31 @@
+{
+  "name": "derondetafel",
+  "version": "1.0.0",
+  "description": "Clubapp van spellenclub De Ronde Tafel",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "proef": "BASIS=/ VITE_EMULATOR=1 vite build --outDir /tmp/proef --emptyOutDir",
+    "test:regels": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "^6.0.2",
+    "@fontsource/caveat": "^6.0.2",
+    "@fontsource/londrina-solid": "^6.0.0",
+    "firebase": "^13.5.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.21",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@preact/preset-vite": "^2.10.6",
+    "playwright-core": "^1.66.1",
+    "qrcode": "^1.5.4",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,60 @@
+import { useState } from 'preact/hooks';
+import { beeld, verklein } from './beeld.js';
+import * as X from './data.js';
+import { doe } from './ui.js';
+
+// Pion of foto van een lid, passend in een zeshoek.
+export const Gezicht = ({ wie }) => wie.foto
+  ? <img src={wie.foto} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" />
+  : <img src={beeld('pion-' + wie.pion) || beeld('pion-ridder')} alt="" style="width: 74%; height: 88%; object-fit: contain; display: block" />;
+export const gezicht = (uid) => ({ pion: X.lidVan(uid).pion, foto: X.fotoVan(uid) });
+
+const LEEG = { soort: 'spelavond', titel: 'Spelavond', datum: '', van: '20:00', tot: '', plaats: '', tekst: '', affiche: 0 };
+export function ActiviteitVorm({ bewerk, klaar }) {
+  const [a, zetA] = useState(bewerk ? { ...LEEG, ...bewerk } : LEEG), [meld, zetMeld] = useState(''), [bestand, zetBestand] = useState(null), [bezig, zetBezig] = useState(false), [ronde, zetRonde] = useState(0);
+  const w = (n) => (e) => zetA({ ...a, [n]: e.target.value });
+  const soort = (e) => { const s = e.target.value; zetA({ ...a, soort: s, titel: ['', 'Spelavond', 'Spellenmarathon'].includes(a.titel) ? { spelavond: 'Spelavond', marathon: 'Spellenmarathon', activiteit: '' }[s] : a.titel }); };
+  const zet = async () => {
+    if (!a.titel.trim() || !a.datum) return zetMeld('Vul een naam en een datum in.');
+    zetBezig(true); zetMeld('');
+    let affiche = '';
+    if (bestand) { try { affiche = await verklein(bestand, 1400, 1800, false, 880000); } catch { zetBezig(false); return zetMeld('Die afbeelding kan ik niet lezen. Kies een jpg of png.'); } }
+    const { id, ...rest } = a;
+    await doe(() => X.zetActiviteit({ soort: rest.soort, titel: rest.titel.trim(), datum: rest.datum, van: rest.van, tot: rest.tot, plaats: rest.plaats.trim(), tekst: rest.tekst.trim(), affiche: rest.affiche }, affiche, id), () => {
+      zetMeld(`${a.titel.trim()} staat in de agenda.`); zetA(LEEG); zetBestand(null); zetRonde(ronde + 1); if (klaar) klaar();
+    });
+    zetBezig(false);
+  };
+  return <div style="display: flex; flex-direction: column; gap: 12px">
+    <label class="lab">Soort<select class="veld" value={a.soort} onChange={soort}><option value="spelavond">Spelavond</option><option value="marathon">Spellenmarathon</option><option value="activiteit">Iets anders</option></select></label>
+    <label class="lab">Naam<input class="veld" maxlength="80" value={a.titel} onInput={w('titel')} /></label>
+    <label class="lab">Datum<input class="veld" type="date" value={a.datum} onInput={w('datum')} /></label>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label class="lab">Van<input class="veld" type="time" value={a.van} onInput={w('van')} /></label><label class="lab">Tot<input class="veld" type="time" value={a.tot} onInput={w('tot')} /></label></div>
+    <label class="lab">Plaats<input class="veld" maxlength="80" value={a.plaats} onInput={w('plaats')} /></label>
+    <label class="lab">Extra uitleg<textarea class="veld" rows="2" maxlength="500" value={a.tekst} onInput={w('tekst')} /></label>
+    <label class="lab">Affiche of flyer<input key={ronde} type="file" accept="image/*" onChange={(e) => zetBestand(e.target.files[0] || null)} style="min-height: 44px; max-width: 100%" /></label>
+    <button type="button" class="vol groot" disabled={bezig} onClick={zet}>{bezig ? 'Even geduld' : bewerk ? 'Bewaar' : 'Zet in de agenda'}</button>
+    {bewerk && <button type="button" class="rand" onClick={klaar}>Annuleer</button>}
+    <p role="status">{meld}</p>
+  </div>;
+}
+
+// ---- op het beginscherm zetten ----
+let vraag = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); vraag = e; });
+export const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export function Installeren({ terug }) {
+  const [soort, zetSoort] = useState(isApple ? 'iphone' : 'android');
+  const STAP = {
+    iphone: ['Open deze pagina in Safari.', 'Tik op het deelknopje: het vierkantje met een pijl omhoog. Zie je het niet, tik dan eerst op de drie puntjes.', 'Kies "Zet op beginscherm". Staat het er niet bij, tik dan eerst op "Meer" of veeg omhoog.', 'Laat "Open als webapp" aan staan als je dat ziet, en tik op "Voeg toe".', 'Open De Ronde Tafel voortaan met het icoon op je beginscherm en log daar één keer in.'],
+    android: ['Open deze pagina in Chrome.', 'Tik rechtsboven op de drie puntjes.', 'Kies "Toevoegen aan startscherm" of "App installeren".', 'Tik op "Installeren".', 'Open De Ronde Tafel voortaan met het icoon op je startscherm.']
+  }[soort];
+  return <section style="padding: 22px 20px; display: flex; flex-direction: column; gap: 14px">
+    <button type="button" class="rand" style="align-self: flex-start" onClick={terug}>Terug</button>
+    <h1 style="font-size: 40px">Zet de app op je gsm</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #e2eff3">{[['iphone', 'iPhone'], ['android', 'Android']].map(([k, n]) => <button type="button" aria-pressed={soort === k} onClick={() => zetSoort(k)} style={`min-height: 44px; border: 0; border-radius: 10px; font-weight: 600; background: ${soort === k ? '#ffffff' : 'transparent'}`}>{n}</button>)}</div>
+    {soort === 'android' && vraag && <button type="button" class="vol groot" onClick={() => { vraag.prompt(); vraag = null; }}>Installeer nu</button>}
+    <ol class="stappen">{STAP.map((s) => <li>{s}</li>)}</ol>
+  </section>;
+}

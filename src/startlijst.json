@@ -1,0 +1,1361 @@
+{
+ "spellen": [
+  {
+   "id": "275213",
+   "naam": "7 Summits",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 45,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "68448",
+   "naam": "7 Wonders",
+   "min": 2,
+   "max": 7,
+   "kort": 30,
+   "lang": 30,
+   "w": 2.3,
+   "uit": []
+  },
+  {
+   "id": "6249",
+   "naam": "Alhambra",
+   "min": 2,
+   "max": 6,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "322421",
+   "naam": "Aqua Garden",
+   "min": 1,
+   "max": 4,
+   "kort": 40,
+   "lang": 60,
+   "w": 2.2,
+   "uit": [
+    "Beach Combing Expansion"
+   ]
+  },
+  {
+   "id": "369270",
+   "naam": "Astra",
+   "min": 2,
+   "max": 5,
+   "kort": 40,
+   "lang": 90,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "230802",
+   "naam": "Azul",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "340677",
+   "naam": "Bad Company",
+   "min": 1,
+   "max": 6,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.9,
+   "uit": []
+  },
+  {
+   "id": "219513",
+   "naam": "Berenpark",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "258036",
+   "naam": "Between Two Castles of Mad King Ludwig",
+   "min": 2,
+   "max": 7,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "413246",
+   "naam": "Bomb Busters",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 30,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "257726",
+   "naam": "Brikks",
+   "min": 1,
+   "max": 4,
+   "kort": 20,
+   "lang": 30,
+   "w": 1.6,
+   "uit": []
+  },
+  {
+   "id": "155362",
+   "naam": "Ca$h 'n Guns: Second Edition",
+   "min": 4,
+   "max": 8,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.2,
+   "uit": []
+  },
+  {
+   "id": "246761",
+   "naam": "Cahoots",
+   "min": 1,
+   "max": 4,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.1,
+   "uit": []
+  },
+  {
+   "id": "290236",
+   "naam": "Canvas",
+   "min": 1,
+   "max": 5,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "447379",
+   "naam": "Carnival of Sins",
+   "min": 2,
+   "max": 5,
+   "kort": 10,
+   "lang": 20,
+   "w": 1.6,
+   "uit": []
+  },
+  {
+   "id": "295947",
+   "naam": "Cascadia",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "416851",
+   "naam": "Castle Combo",
+   "min": 2,
+   "max": 5,
+   "kort": 10,
+   "lang": 25,
+   "w": 1.7,
+   "uit": [
+    "Uit de kerker!"
+   ]
+  },
+  {
+   "id": "84876",
+   "naam": "The Castles of Burgundy",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 90,
+   "w": 3.0,
+   "uit": []
+  },
+  {
+   "id": "267378",
+   "naam": "Chakra",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "402676",
+   "naam": "Cities",
+   "min": 2,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 1.9,
+   "uit": []
+  },
+  {
+   "id": "334632",
+   "naam": "Citytrip Antwerpen",
+   "min": 1,
+   "max": 6,
+   "kort": 20,
+   "lang": 45,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "365717",
+   "naam": "Clank!: Catacombs",
+   "min": 2,
+   "max": 4,
+   "kort": 45,
+   "lang": 90,
+   "w": 2.5,
+   "uit": []
+  },
+  {
+   "id": "178900",
+   "naam": "Codenames",
+   "min": 2,
+   "max": 8,
+   "kort": 15,
+   "lang": 15,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "257380",
+   "naam": "Counterfeiters",
+   "min": 2,
+   "max": 4,
+   "kort": 35,
+   "lang": 35,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "284083",
+   "naam": "The Crew: The Quest for Planet Nine",
+   "min": 2,
+   "max": 5,
+   "kort": 20,
+   "lang": 20,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "393429",
+   "naam": "Critter Kitchen",
+   "min": 1,
+   "max": 5,
+   "kort": 60,
+   "lang": 60,
+   "w": 2.4,
+   "uit": []
+  },
+  {
+   "id": "397931",
+   "naam": "Deep Regrets",
+   "min": 1,
+   "max": 5,
+   "kort": 30,
+   "lang": 150,
+   "w": 2.4,
+   "uit": [
+    "Ellendige Tentakels"
+   ]
+  },
+  {
+   "id": "439742",
+   "naam": "Dewan",
+   "min": 2,
+   "max": 4,
+   "kort": 40,
+   "lang": 40,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "381356",
+   "naam": "Diced Veggies",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.4,
+   "uit": []
+  },
+  {
+   "id": "359124",
+   "naam": "De Dieren van Baker Street",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "441696",
+   "naam": "Dierenrijk",
+   "min": 1,
+   "max": 5,
+   "kort": 40,
+   "lang": 100,
+   "w": 2.8,
+   "uit": []
+  },
+  {
+   "id": "432456",
+   "naam": "dnup",
+   "min": 2,
+   "max": 5,
+   "kort": 15,
+   "lang": 20,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "269210",
+   "naam": "Dobbel zo Clever",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 30,
+   "w": 2.3,
+   "uit": []
+  },
+  {
+   "id": "215311",
+   "naam": "Downforce",
+   "min": 2,
+   "max": 6,
+   "kort": 20,
+   "lang": 40,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "264055",
+   "naam": "Draftosaurus",
+   "min": 2,
+   "max": 5,
+   "kort": 15,
+   "lang": 15,
+   "w": 1.2,
+   "uit": []
+  },
+  {
+   "id": "465669",
+   "naam": "Drillers",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 120,
+   "w": 2.7,
+   "uit": []
+  },
+  {
+   "id": "204836",
+   "naam": "Escape Room: The Game",
+   "min": 3,
+   "max": 5,
+   "kort": 60,
+   "lang": 60,
+   "w": 2.3,
+   "uit": [
+    "Da Vinci's Telescope",
+    "Murder Mystery",
+    "Secret Agent",
+    "Space Station",
+    "The Dentist",
+    "The Legend of Redbeard's Gold",
+    "Welcome to Funland",
+    "Wild West Express"
+   ]
+  },
+  {
+   "id": "260000",
+   "naam": "Escape Room: The Game (Escape Rooms II)",
+   "min": 3,
+   "max": 5,
+   "kort": 60,
+   "lang": 60,
+   "w": 2.7,
+   "uit": []
+  },
+  {
+   "id": "455843",
+   "naam": "Everdell Emerland",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 120,
+   "w": 3.2,
+   "uit": []
+  },
+  {
+   "id": "394106",
+   "naam": "Everdell Farshore",
+   "min": 1,
+   "max": 4,
+   "kort": 40,
+   "lang": 80,
+   "w": 2.8,
+   "uit": []
+  },
+  {
+   "id": "363307",
+   "naam": "Evergreen",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "419074",
+   "naam": "Fairy Ring",
+   "min": 2,
+   "max": 4,
+   "kort": 40,
+   "lang": 40,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "385761",
+   "naam": "Faraway",
+   "min": 2,
+   "max": 6,
+   "kort": 25,
+   "lang": 25,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "352574",
+   "naam": "Fit to Print",
+   "min": 1,
+   "max": 6,
+   "kort": 15,
+   "lang": 30,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "199478",
+   "naam": "Flamme Rouge",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.7,
+   "uit": [
+    "Meteo",
+    "Peloton"
+   ]
+  },
+  {
+   "id": "420087",
+   "naam": "Flip 7",
+   "min": 3,
+   "max": 18,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.0,
+   "uit": []
+  },
+  {
+   "id": "391163",
+   "naam": "Forest Shuffle",
+   "min": 2,
+   "max": 5,
+   "kort": 40,
+   "lang": 60,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "446703",
+   "naam": "Fortunes of Scoundrel Bay",
+   "min": 1,
+   "max": 4,
+   "kort": 75,
+   "lang": 120,
+   "w": 3.3,
+   "uit": []
+  },
+  {
+   "id": "275044",
+   "naam": "Glow",
+   "min": 2,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "332885",
+   "naam": "Gnome Hollow",
+   "min": 2,
+   "max": 4,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.4,
+   "uit": []
+  },
+  {
+   "id": "270293",
+   "naam": "Gorinto",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "93",
+   "naam": "El Grande",
+   "min": 2,
+   "max": 5,
+   "kort": 60,
+   "lang": 120,
+   "w": 2.9,
+   "uit": []
+  },
+  {
+   "id": "366752",
+   "naam": "The Great Split",
+   "min": 2,
+   "max": 7,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "193738",
+   "naam": "Great Western Trail",
+   "min": 2,
+   "max": 4,
+   "kort": 75,
+   "lang": 150,
+   "w": 3.7,
+   "uit": []
+  },
+  {
+   "id": "250458",
+   "naam": "Gùgōng",
+   "min": 1,
+   "max": 5,
+   "kort": 60,
+   "lang": 90,
+   "w": 3.1,
+   "uit": []
+  },
+  {
+   "id": "269144",
+   "naam": "Hadara",
+   "min": 2,
+   "max": 5,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "414317",
+   "naam": "Harmonies",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "57925",
+   "naam": "Havana",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "224272",
+   "naam": "Hellapagos",
+   "min": 3,
+   "max": 12,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "284742",
+   "naam": "Honey Buzz",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 90,
+   "w": 2.7,
+   "uit": []
+  },
+  {
+   "id": "375557",
+   "naam": "I Made You a Mixtape",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "422126",
+   "naam": "Intarsia",
+   "min": 2,
+   "max": 4,
+   "kort": 40,
+   "lang": 60,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "281259",
+   "naam": "The Isle of Cats",
+   "min": 1,
+   "max": 4,
+   "kort": 60,
+   "lang": 90,
+   "w": 2.4,
+   "uit": []
+  },
+  {
+   "id": "28023",
+   "naam": "Jamaica",
+   "min": 2,
+   "max": 6,
+   "kort": 30,
+   "lang": 60,
+   "w": 1.7,
+   "uit": [
+    "The Crew"
+   ]
+  },
+  {
+   "id": "371183",
+   "naam": "Joyride: Survival of the Fastest",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "254640",
+   "naam": "Just One",
+   "min": 3,
+   "max": 7,
+   "kort": 20,
+   "lang": 60,
+   "w": 1.0,
+   "uit": []
+  },
+  {
+   "id": "206931",
+   "naam": "Keer op Keer",
+   "min": 1,
+   "max": 6,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.2,
+   "uit": []
+  },
+  {
+   "id": "299684",
+   "naam": "Khôra: Rise of an Empire",
+   "min": 2,
+   "max": 4,
+   "kort": 75,
+   "lang": 75,
+   "w": 2.7,
+   "uit": []
+  },
+  {
+   "id": "387564",
+   "naam": "Klink",
+   "min": 3,
+   "max": 5,
+   "kort": 20,
+   "lang": 30,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "244521",
+   "naam": "De Kwakzalvers van Kakelenburg",
+   "min": 2,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 1.9,
+   "uit": []
+  },
+  {
+   "id": "417155",
+   "naam": "Kyoto no Neko",
+   "min": 2,
+   "max": 4,
+   "kort": 35,
+   "lang": 35,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "117959",
+   "naam": "Las Vegas",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.2,
+   "uit": []
+  },
+  {
+   "id": "368173",
+   "naam": "Let's Go! To Japan",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.3,
+   "uit": []
+  },
+  {
+   "id": "275467",
+   "naam": "Letter Jam",
+   "min": 2,
+   "max": 6,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "328479",
+   "naam": "Living Forest",
+   "min": 2,
+   "max": 4,
+   "kort": 40,
+   "lang": 40,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "205398",
+   "naam": "Machiavelli Deluxe",
+   "min": 2,
+   "max": 8,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "403754",
+   "naam": "Middle Ages",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 30,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "346501",
+   "naam": "Mille Fiori",
+   "min": 2,
+   "max": 4,
+   "kort": 60,
+   "lang": 90,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "387378",
+   "naam": "MLEM: Space Agency",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 60,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "156836",
+   "naam": "De Mol",
+   "min": 3,
+   "max": 6,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "392023",
+   "naam": "Mycelia",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 1.9,
+   "uit": []
+  },
+  {
+   "id": "360359",
+   "naam": "Neotopia",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "284435",
+   "naam": "Nova Luna",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 1.9,
+   "uit": []
+  },
+  {
+   "id": "451377",
+   "naam": "Nuns on the Run (Second Edition)",
+   "min": 2,
+   "max": 8,
+   "kort": 30,
+   "lang": 30,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "395009",
+   "naam": "Ontmasker de Weerwolven",
+   "min": 8,
+   "max": 18,
+   "kort": 45,
+   "lang": 45,
+   "w": 0.0,
+   "uit": []
+  },
+  {
+   "id": "266524",
+   "naam": "Parks",
+   "min": 1,
+   "max": 5,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "381826",
+   "naam": "Pick a Pen: Reefs",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.4,
+   "uit": []
+  },
+  {
+   "id": "415054",
+   "naam": "Piña Coladice",
+   "min": 2,
+   "max": 4,
+   "kort": 10,
+   "lang": 20,
+   "w": 1.0,
+   "uit": []
+  },
+  {
+   "id": "368017",
+   "naam": "Point City",
+   "min": 1,
+   "max": 4,
+   "kort": 15,
+   "lang": 30,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "180974",
+   "naam": "Potion Explosion",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "367295",
+   "naam": "Powerline",
+   "min": 1,
+   "max": 6,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.1,
+   "uit": []
+  },
+  {
+   "id": "234260",
+   "naam": "Prey Another Day",
+   "min": 2,
+   "max": 5,
+   "kort": 15,
+   "lang": 20,
+   "w": 1.1,
+   "uit": []
+  },
+  {
+   "id": "213492",
+   "naam": "Pyramids",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "176396",
+   "naam": "Quadropolis",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "418062",
+   "naam": "Railroad Tiles",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "244228",
+   "naam": "Reef",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "387276",
+   "naam": "Reforest: Planten van de Pacifische Noordwestkust",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.6,
+   "uit": []
+  },
+  {
+   "id": "399941",
+   "naam": "River of Gold",
+   "min": 2,
+   "max": 4,
+   "kort": 60,
+   "lang": 90,
+   "w": 2.5,
+   "uit": []
+  },
+  {
+   "id": "331820",
+   "naam": "Rolling Heights",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.6,
+   "uit": []
+  },
+  {
+   "id": "199561",
+   "naam": "Sagrada",
+   "min": 1,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 1.9,
+   "uit": [
+    "5-6 Player Expansion"
+   ]
+  },
+  {
+   "id": "367220",
+   "naam": "Sea Salt & Paper",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.5,
+   "uit": []
+  },
+  {
+   "id": "1198",
+   "naam": "Set!",
+   "min": 1,
+   "max": 20,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.6,
+   "uit": []
+  },
+  {
+   "id": "246297",
+   "naam": "Shadows: Amsterdam",
+   "min": 2,
+   "max": 8,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "298638",
+   "naam": "Sheriff of Nottingham: 2nd Edition",
+   "min": 3,
+   "max": 6,
+   "kort": 60,
+   "lang": 60,
+   "w": 1.7,
+   "uit": []
+  },
+  {
+   "id": "176494",
+   "naam": "Skye: Breng je eiland tot bloei",
+   "min": 2,
+   "max": 5,
+   "kort": 30,
+   "lang": 50,
+   "w": 2.3,
+   "uit": []
+  },
+  {
+   "id": "410705",
+   "naam": "Sluwe Schotten",
+   "min": 2,
+   "max": 4,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.6,
+   "uit": []
+  },
+  {
+   "id": "331804",
+   "naam": "Solani",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 2.2,
+   "uit": []
+  },
+  {
+   "id": "359893",
+   "naam": "Sounds Fishy",
+   "min": 4,
+   "max": 10,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.0,
+   "uit": []
+  },
+  {
+   "id": "415147",
+   "naam": "Spectacular",
+   "min": 1,
+   "max": 6,
+   "kort": 20,
+   "lang": 30,
+   "w": 2.3,
+   "uit": []
+  },
+  {
+   "id": "148228",
+   "naam": "Splendor",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "166384",
+   "naam": "Spyfall",
+   "min": 3,
+   "max": 8,
+   "kort": 15,
+   "lang": 15,
+   "w": 1.2,
+   "uit": []
+  },
+  {
+   "id": "363369",
+   "naam": "Starship Captains",
+   "min": 1,
+   "max": 4,
+   "kort": 25,
+   "lang": 100,
+   "w": 2.4,
+   "uit": []
+  },
+  {
+   "id": "34635",
+   "naam": "Stenen Tijdperk",
+   "min": 2,
+   "max": 4,
+   "kort": 60,
+   "lang": 90,
+   "w": 2.5,
+   "uit": []
+  },
+  {
+   "id": "192291",
+   "naam": "Sushi Go Party!",
+   "min": 2,
+   "max": 8,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "70919",
+   "naam": "Takenoko",
+   "min": 2,
+   "max": 4,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.0,
+   "uit": [
+    "Chibis"
+   ]
+  },
+  {
+   "id": "391497",
+   "naam": "Tangram City",
+   "min": 1,
+   "max": 5,
+   "kort": 10,
+   "lang": 40,
+   "w": 1.6,
+   "uit": []
+  },
+  {
+   "id": "269207",
+   "naam": "The Taverns of Tiefenthal",
+   "min": 2,
+   "max": 4,
+   "kort": 60,
+   "lang": 60,
+   "w": 2.7,
+   "uit": []
+  },
+  {
+   "id": "120677",
+   "naam": "Terra Mystica",
+   "min": 2,
+   "max": 5,
+   "kort": 60,
+   "lang": 150,
+   "w": 4.0,
+   "uit": []
+  },
+  {
+   "id": "364186",
+   "naam": "Terra Nova",
+   "min": 2,
+   "max": 4,
+   "kort": 60,
+   "lang": 90,
+   "w": 2.9,
+   "uit": []
+  },
+  {
+   "id": "408547",
+   "naam": "Things in Rings",
+   "min": 2,
+   "max": 6,
+   "kort": 20,
+   "lang": 20,
+   "w": 1.3,
+   "uit": []
+  },
+  {
+   "id": "438940",
+   "naam": "Tic Tac Trek",
+   "min": 2,
+   "max": 2,
+   "kort": 15,
+   "lang": 20,
+   "w": 1.1,
+   "uit": []
+  },
+  {
+   "id": "265736",
+   "naam": "Tiny Towns",
+   "min": 1,
+   "max": 6,
+   "kort": 45,
+   "lang": 60,
+   "w": 2.1,
+   "uit": [
+    "Tiny Trees"
+   ]
+  },
+  {
+   "id": "353288",
+   "naam": "Trekking Through History",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "270168",
+   "naam": "Tuki",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 1.1,
+   "uit": []
+  },
+  {
+   "id": "312484",
+   "naam": "De verdwenen ruïnes van Arnak",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 120,
+   "w": 2.9,
+   "uit": [
+    "Expeditieleiders",
+    "Mysterieuze paden"
+   ]
+  },
+  {
+   "id": "355483",
+   "naam": "Wandering Towers",
+   "min": 1,
+   "max": 6,
+   "kort": 30,
+   "lang": 30,
+   "w": 1.6,
+   "uit": []
+  },
+  {
+   "id": "233867",
+   "naam": "Welcome To...",
+   "min": 1,
+   "max": 100,
+   "kort": 25,
+   "lang": 25,
+   "w": 1.8,
+   "uit": []
+  },
+  {
+   "id": "445044",
+   "naam": "Wispwood",
+   "min": 1,
+   "max": 4,
+   "kort": 30,
+   "lang": 45,
+   "w": 2.0,
+   "uit": []
+  },
+  {
+   "id": "368058",
+   "naam": "The Wolves",
+   "min": 2,
+   "max": 5,
+   "kort": 75,
+   "lang": 75,
+   "w": 2.8,
+   "uit": []
+  },
+  {
+   "id": "252877",
+   "naam": "Wreck Raiders",
+   "min": 1,
+   "max": 5,
+   "kort": 45,
+   "lang": 45,
+   "w": 2.4,
+   "uit": []
+  },
+  {
+   "id": "410201",
+   "naam": "Wyrmspan",
+   "min": 1,
+   "max": 5,
+   "kort": 90,
+   "lang": 90,
+   "w": 2.8,
+   "uit": []
+  },
+  {
+   "id": "217372",
+   "naam": "De Zoektocht naar El Dorado",
+   "min": 2,
+   "max": 4,
+   "kort": 30,
+   "lang": 60,
+   "w": 1.9,
+   "uit": []
+  }
+ ],
+ "verkoop": [
+  "394106",
+  "366752",
+  "346501",
+  "395009",
+  "367295",
+  "331804"
+ ]
+}

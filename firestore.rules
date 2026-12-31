@@ -1,0 +1,159 @@
+rules_version = '2';
+// Beveiliging van de clubapp. Vervang BEHEER_MAILADRES in de Firebase-console door
+// het echte adres van de beheerder. Zet dat adres NIET in deze openbare repository.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function ingelogd() { return request.auth != null; }
+    function ik() { return request.auth.uid; }
+    function mail() { return request.auth.token.get('email', '').lower(); }
+    // Rechten hangen aan een mailadres, dus dat adres moet bevestigd zijn.
+    function zeker() { return ingelogd() && request.auth.token.get('email_verified', false) == true; }
+    function isBeheer() { return zeker() && mail() in ['BEHEER_MAILADRES']; }
+    function isBestuur() {
+      return zeker() && exists(/databases/$(db)/documents/bestuur/$(mail()));
+    }
+    function mag(recht) {
+      return isBeheer() || (isBestuur()
+        && !(recht in get(/databases/$(db)/documents/club/instellingen).data.get('rechtenUit', [])));
+    }
+    // Een lid heeft een profiel en is niet geblokkeerd.
+    function isLid() {
+      return ingelogd()
+        && get(/databases/$(db)/documents/leden/$(ik())).data.get('geblokkeerd', false) == false;
+    }
+    function paar(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function vriend(uid) {
+      return get(/databases/$(db)/documents/vrienden/$(paar(ik(), uid))).data.ok == true;
+    }
+    function kort(v, n) { return v is string && v.size() <= n; }
+
+    // Bestaat enkel om te weten of iemand beheerder is.
+    match /beheer/{id} { allow get: if isBeheer(); }
+
+    // Mailadressen van het bestuur: enkel het beheer ziet de lijst.
+    match /bestuur/{adres} {
+      allow get: if isBeheer() || (ingelogd() && mail() == adres);
+      allow list, write: if isBeheer();
+    }
+
+    // Instellingen en spellenlijst.
+    match /club/{id} {
+      allow read: if ingelogd();
+      allow write: if isBeheer();
+    }
+
+    match /leden/{uid} {
+      allow get: if ingelogd() && (uid == ik() || isLid());
+      allow list: if isLid();
+      allow create: if ingelogd() && uid == ik() && profiel()
+        && request.resource.data.keys().hasOnly(['naam', 'pion', 'foto', 'sinds']);
+      allow update: if (uid == ik() && isLid() && profiel()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['naam', 'pion', 'foto']))
+        || (isBeheer() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geblokkeerd', 'foto']));
+      allow delete: if uid == ik() && isLid();
+      function profiel() {
+        let d = request.resource.data;
+        return kort(d.naam, 40) && d.naam.size() > 0 && kort(d.pion, 20) && d.foto is int;
+      }
+    }
+    match /prive/{uid} {
+      allow read: if ingelogd() && (uid == ik() || isBeheer());
+      allow create, update: if ingelogd() && uid == ik()
+        && request.resource.data.keys().hasOnly(['mail']) && request.resource.data.mail == mail();
+      allow delete: if ingelogd() && uid == ik();
+    }
+    match /fotos/{uid} {
+      allow get: if isLid();
+      allow create, update: if isLid() && uid == ik()
+        && request.resource.data.keys().hasOnly(['data']) && kort(request.resource.data.data, 150000)
+        && request.resource.data.data[0:23] == 'data:image/jpeg;base64,';
+      allow delete: if ingelogd() && (uid == ik() || isBeheer());
+    }
+
+    match /agenda/{id} {
+      allow read: if isLid();
+      allow write: if mag('agenda');
+    }
+    match /affiches/{id} {
+      allow get: if isLid();
+      allow delete: if mag('agenda');
+      allow create, update: if mag('agenda')
+        && request.resource.data.keys().hasOnly(['data']) && kort(request.resource.data.data, 900000)
+        && request.resource.data.data[0:23] == 'data:image/jpeg;base64,';
+    }
+    match /berichten/{id} {
+      allow read: if isLid();
+      allow create: if mag('berichten') && request.resource.data.door == ik()
+        && kort(request.resource.data.titel, 120) && kort(request.resource.data.tekst, 4000);
+      allow delete: if isBeheer() || (mag('berichten') && resource.data.door == ik());
+    }
+
+    match /tweedehands/{id} {
+      allow read: if isLid();
+      allow create, update, delete: if mag('tweedehands');
+      // Een lid reserveert een vrij spel, of geeft de eigen reservatie weer vrij.
+      allow update: if isLid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['voor'])
+        && ((resource.data.voor == '' && request.resource.data.voor == ik())
+          || (resource.data.voor == ik() && request.resource.data.voor == ''));
+    }
+    match /top5/{uid} {
+      allow read: if isLid();
+      allow create, update: if uid == ik() && mag('top5')
+        && request.resource.data.keys().hasOnly(['spellen'])
+        && request.resource.data.spellen is list && request.resource.data.spellen.size() <= 5;
+      allow delete: if isBeheer() || (ingelogd() && uid == ik());
+    }
+
+    // Vriendschap: de ene vraagt, de andere aanvaardt.
+    match /vrienden/{id} {
+      allow read: if ingelogd() && ik() in resource.data.leden;
+      allow create: if isLid()
+        && request.resource.data.keys().hasOnly(['leden', 'van', 'ok'])
+        && request.resource.data.leden.size() == 2
+        && request.resource.data.leden[0] < request.resource.data.leden[1]
+        && id == request.resource.data.leden[0] + '_' + request.resource.data.leden[1]
+        && ik() in request.resource.data.leden
+        && request.resource.data.van == ik() && request.resource.data.ok == false;
+      allow update: if isLid() && ik() in resource.data.leden && resource.data.van != ik()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+        && request.resource.data.ok == true;
+      allow delete: if ingelogd() && ik() in resource.data.leden;
+    }
+
+    // Wie komt er, en wat speelt die graag? Zichtbaar voor vrienden en bestuur.
+    match /komst/{avond}/leden/{uid} {
+      allow get: if ingelogd() && (uid == ik() || vriend(uid) || mag('komst'));
+      allow list: if mag('komst');
+      allow create, update: if isLid() && uid == ik()
+        && request.resource.data.keys().hasOnly(['keuze', 'spel'])
+        && request.resource.data.keuze in ['', 'spel', 'geen'] && kort(request.resource.data.spel, 40);
+      allow delete: if ingelogd() && uid == ik();
+    }
+    // Wat ligt op tafel?
+    match /tafel/{avond} {
+      allow read: if mag('tafel') || mag('populariteit');
+      allow write: if mag('tafel');
+    }
+
+    // Gelogde partijen: zichtbaar voor wie meespeelde en voor het beheer.
+    match /partijen/{id} {
+      allow read: if ingelogd() && (ik() in resource.data.spelers || isBeheer());
+      allow create: if isLid() && geldig();
+      allow delete: if ingelogd() && resource.data.door == ik();
+      function geldig() {
+        let d = request.resource.data;
+        let s = d.spelers;
+        return d.keys().hasOnly(['door', 'spel', 'datum', 'spelers', 'gasten', 'won', 'score'])
+          && d.door == ik() && s is list && s.size() >= 1 && s.size() <= 8 && s[0] == ik()
+          && kort(d.spel, 40) && kort(d.datum, 10) && kort(d.won, 60)
+          && d.gasten is list && d.gasten.size() <= 8
+          && d.score is int && d.score >= 1 && d.score <= 10
+          && (s.size() < 2 || vriend(s[1])) && (s.size() < 3 || vriend(s[2]))
+          && (s.size() < 4 || vriend(s[3])) && (s.size() < 5 || vriend(s[4]))
+          && (s.size() < 6 || vriend(s[5])) && (s.size() < 7 || vriend(s[6]))
+          && (s.size() < 8 || vriend(s[7]));
+      }
+    }
+  }
+}

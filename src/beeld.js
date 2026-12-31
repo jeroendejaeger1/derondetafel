@@ -1,0 +1,25 @@
+const B = import.meta.glob('./beeld/**/*.webp', { eager: true, query: '?url', import: 'default' });
+export const beeld = (naam) => B[`./beeld/${naam}.webp`];
+export const spelbeeld = (id) => B[`./beeld/spel/${id}.webp`] || '';
+export const PIONNEN = ['ridder', 'tovenaar', 'piraat', 'ontdekker', 'koning', 'bril', 'sjaal', 'koptelefoon', 'bloemen', 'detective', 'astronaut', 'kok'];
+
+// Verkleint een gekozen of net gemaakte foto in de browser tot een kleine jpeg (data-URL).
+export async function verklein(bestand, breed, hoog, vul, max) {
+  const url = URL.createObjectURL(bestand);
+  try {
+    const img = new Image();
+    await new Promise((ok, fout) => { img.onload = ok; img.onerror = () => fout(new Error('geen-beeld')); img.src = url; });
+    const s = vul ? Math.max(breed / img.width, hoog / img.height) : Math.min(1, breed / img.width, hoog / img.height);
+    const w = Math.round(img.width * s), h = Math.round(img.height * s);
+    const c = document.createElement('canvas');
+    c.width = vul ? breed : w; c.height = vul ? hoog : h;
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    for (let q = 0.85; q > 0.2; q -= 0.1) {
+      const d = c.toDataURL('image/jpeg', q);
+      if (d.length <= max) return d;
+    }
+    throw new Error('te-groot');
+  } finally { URL.revokeObjectURL(url); }
+}

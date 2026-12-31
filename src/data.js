@@ -1,0 +1,229 @@
+// Alles wat de app van Firebase leest of ernaar schrijft.
+import {
+  onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  sendEmailVerification, sendPasswordResetEmail, signOut, deleteUser
+} from 'firebase/auth';
+import {
+  doc, collection, onSnapshot, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where, orderBy, limit,
+  increment, deleteField, writeBatch, clearIndexedDbPersistence, terminate
+} from 'firebase/firestore';
+import { auth, db } from './firebase.js';
+import { spelbeeld } from './beeld.js';
+import { clubdag, verrijk } from './hulp.js';
+
+const leeg = () => ({
+  gestart: false, user: null, lid: undefined, beheer: false, bestuurslid: false, mailOk: false,
+  inst: undefined, spellen: [], agenda: [], berichten: [], tweede: {}, vrienden: [], leden: {}, alleLeden: false, fotos: {}, affiches: {},
+  partijen: [], allePartijen: null, komst: null, vriendKomst: {}, alleKomst: {}, tafels: {}, top5: {}, bestuur: [], mails: {}, fout: ''
+});
+export let D = leeg();
+let tik = () => {};
+export const opWijziging = (f) => { tik = f; };
+const zet = (o) => { Object.assign(D, o); tik(); };
+export const meld = (fout) => zet({ fout });
+
+const R = (...p) => doc(db, ...p), C = (...p) => collection(db, ...p);
+const rij = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
+let subs = {};
+function luister(sleutel, ref, cb, opties = {}) {
+  if (subs[sleutel]) return;
+  subs[sleutel] = onSnapshot(ref, opties, cb, (e) => { delete subs[sleutel]; if (e.code !== 'permission-denied') console.warn(sleutel, e.code); });
+}
+function stop(sleutel) { if (subs[sleutel]) { subs[sleutel](); delete subs[sleutel]; } }
+const vraagtOp = new Set();
+
+export const ikId = () => D.user && D.user.uid;
+export const paar = (a, b) => (a < b ? a + '_' + b : b + '_' + a);
+
+// ---------- inloggen ----------
+onAuthStateChanged(auth, async (user) => {
+  Object.values(subs).forEach((f) => f()); subs = {}; vraagtOp.clear();
+  D = leeg();
+  if (!user) return zet({ gestart: true });
+  zet({ user, mailOk: user.emailVerified });
+  rollen();
+  luister('ik', R('leden', user.uid), (s) => {
+    if (!s.exists() && s.metadata.fromCache) return;
+    // Een nieuw profiel telt pas als de server het heeft: eerder weigeren de regels alles.
+    if (s.metadata.hasPendingWrites && !D.lid) return;
+    const lid = s.exists() ? s.data() : null;
+    zet({ lid, gestart: true, leden: lid ? { ...D.leden, [user.uid]: lid } : D.leden });
+    if (lid && !lid.geblokkeerd) alsLid();
+  }, { includeMetadataChanges: true });
+  luister('inst', R('club', 'instellingen'), (s) => { if (s.exists() || !s.metadata.fromCache) zet({ inst: s.exists() ? s.data() : null }); });
+  luister('spellen', R('club', 'spellen'), (s) => zet({ spellen: s.exists() ? s.data().lijst.map(verrijk(spelbeeld)) : [] }));
+});
+async function rollen() {
+  const u = auth.currentUser; if (!u) return;
+  getDoc(R('beheer', 'ik')).then(() => zet({ beheer: true }), () => zet({ beheer: false }));
+  if (u.email) luister('rol', R('bestuur', u.email.toLowerCase()), (s) => zet({ bestuurslid: s.exists() }));
+}
+function alsLid() {
+  const u = ikId();
+  const m = (D.user.email || '').toLowerCase();
+  if (localStorage.getItem('mail:' + u) !== m) setDoc(R('prive', u), { mail: m }).then(() => localStorage.setItem('mail:' + u, m), () => {});
+  luister('agenda', query(C('agenda'), orderBy('datum')), (s) => { zet({ agenda: rij(s) }); volgKomst(); });
+  luister('berichten', query(C('berichten'), orderBy('tijd', 'desc'), limit(30)), (s) => zet({ berichten: rij(s) }));
+  luister('tweede', C('tweedehands'), (s) => zet({ tweede: Object.fromEntries(rij(s).map((x) => [x.id, x])) }));
+  luister('top5', C('top5'), (s) => { zet({ top5: Object.fromEntries(rij(s).map((x) => [x.id, x.spellen])) }); });
+  luister('vrienden', query(C('vrienden'), where('leden', 'array-contains', u)), (s) => { zet({ vrienden: rij(s).map((v) => ({ ...v, wie: v.leden.find((x) => x !== u) })) }); volgKomst(); });
+  luister('partijen', query(C('partijen'), where('spelers', 'array-contains', u)), (s) => zet({ partijen: rij(s).sort((a, b) => b.datum.localeCompare(a.datum)) }));
+}
+export const google = () => signInWithPopup(auth, new GoogleAuthProvider());
+export const inloggen = (m, w) => signInWithEmailAndPassword(auth, m.trim(), w);
+export async function registreer(m, w) { const r = await createUserWithEmailAndPassword(auth, m.trim(), w); await sendEmailVerification(r.user).catch(() => {}); }
+export const nieuwWachtwoord = (m) => sendPasswordResetEmail(auth, m.trim());
+export const stuurBevestiging = () => sendEmailVerification(auth.currentUser);
+export async function controleerMail() {
+  await auth.currentUser.reload(); await auth.currentUser.getIdToken(true);
+  zet({ mailOk: auth.currentUser.emailVerified });
+  if (D.mailOk) { stop('rol'); await rollen(); }
+  return D.mailOk;
+}
+export async function uitloggen() {
+  Object.values(subs).forEach((f) => f()); subs = {};
+  await signOut(auth);
+  // Op een gedeeld toestel blijft niets achter.
+  await terminate(db).then(() => clearIndexedDbPersistence(db)).catch(() => {});
+  location.reload();
+}
+
+// ---------- rollen en instellingen ----------
+export const isBestuur = () => D.beheer || (D.bestuurslid && D.mailOk);
+export const mag = (r) => D.beheer || (isBestuur() && !((D.inst && D.inst.rechtenUit) || []).includes(r));
+export const toont = (blok) => !((D.inst && D.inst.blokkenUit) || []).includes(blok);
+export const bewaarInst = (o) => setDoc(R('club', 'instellingen'), o, { merge: true });
+const kaal = ({ id, naam, min, max, kort, lang, w, uit }) => ({ id, naam, min, max, kort, lang, w, uit });
+export const bewaarSpellen = (l) => setDoc(R('club', 'spellen'), { lijst: l.map(kaal) });
+
+// ---------- afgeleide gegevens ----------
+export const SPEL = (id) => D.spellen.find((g) => g.id === id);
+export const spelnaam = (id) => (SPEL(id) || {}).naam || 'Een spel dat niet meer in onze lijst staat';
+// Verkochte spellen verdwijnen uit het aanbod.
+export const aanbod = () => D.spellen.filter((g) => !(D.tweede[g.id] && D.tweede[g.id].verkocht));
+export const komend = () => D.agenda.filter((a) => a.datum >= clubdag());
+export const volgende = () => komend().find((a) => a.soort === 'spelavond');
+export const marathon = () => komend().find((a) => a.soort === 'marathon');
+// De avond waarvoor het bestuur noteert: vandaag als er iets is, anders de volgende spelavond.
+export const speelavond = () => D.agenda.find((a) => a.datum === clubdag() && a.soort !== 'activiteit') || volgende();
+export const vriendIds = () => D.vrienden.filter((v) => v.ok).map((v) => v.wie);
+
+// ---------- leden en foto's ----------
+export function lidVan(uid) {
+  if (D.leden[uid]) return D.leden[uid];
+  if (!vraagtOp.has('l' + uid)) {
+    vraagtOp.add('l' + uid);
+    getDoc(R('leden', uid)).then((s) => zet({ leden: { ...D.leden, [uid]: s.exists() ? s.data() : { naam: 'Oud-lid', pion: 'ridder', foto: 0, weg: true } } }), () => {});
+  }
+  return { naam: '…', pion: 'ridder', foto: 0 };
+}
+export const naamVan = (uid) => (uid === ikId() ? 'Jij' : lidVan(uid).naam);
+export function fotoVan(uid) {
+  const l = lidVan(uid); if (!l.foto) return '';
+  const k = uid + l.foto;
+  if (D.fotos[k]) return D.fotos[k];
+  if (!vraagtOp.has('f' + k)) { vraagtOp.add('f' + k); getDoc(R('fotos', uid)).then((s) => s.exists() && zet({ fotos: { ...D.fotos, [k]: s.data().data } }), () => {}); }
+  return '';
+}
+export function haalLeden() {
+  luister('leden', C('leden'), (s) => zet({ alleLeden: true, leden: { ...D.leden, ...Object.fromEntries(s.docs.map((d) => [d.id, d.data()])) } }));
+}
+export const maakProfiel = (naam, pion) => setDoc(R('leden', ikId()), { naam: naam.trim(), pion, foto: 0, sinds: Date.now() });
+export const wijzigProfiel = (o) => updateDoc(R('leden', ikId()), o);
+export async function zetFoto(data) {
+  const u = ikId(), v = Date.now();
+  await setDoc(R('fotos', u), { data });
+  D.fotos = { ...D.fotos, [u + v]: data };
+  await wijzigProfiel({ foto: v });
+}
+export async function wisFoto(uid = ikId()) { await updateDoc(R('leden', uid), { foto: 0 }); await deleteDoc(R('fotos', uid)); }
+export const magNuWeg = () => Date.now() - new Date(D.user.metadata.lastSignInTime).getTime() < 4 * 60e3;
+export async function verwijderAccount() {
+  const u = ikId(), user = auth.currentUser;
+  const weg = [R('fotos', u), R('prive', u), ...(D.top5[u] ? [R('top5', u)] : []), ...D.vrienden.map((v) => R('vrienden', v.id)), ...D.agenda.filter((a) => a.soort === 'spelavond').map((a) => R('komst', a.id, 'leden', u))];
+  for (const t of Object.values(D.tweede)) if (t.voor === u && !t.verkocht) await updateDoc(R('tweedehands', t.id), { voor: '' });
+  for (const p of D.partijen) if (p.door === u) weg.push(R('partijen', p.id));
+  for (const r of weg) await deleteDoc(r);
+  await deleteDoc(R('leden', u));
+  await deleteUser(user);
+}
+
+// ---------- vrienden, komst, partijen ----------
+export const vraagVriend = (uid) => { const u = ikId(); return setDoc(R('vrienden', paar(u, uid)), { leden: [u, uid].sort(), van: u, ok: false }); };
+export const aanvaard = (id) => updateDoc(R('vrienden', id), { ok: true });
+export const geenVriend = (id) => deleteDoc(R('vrienden', id));
+let volgt = '';
+function volgKomst() {
+  const a = volgende(); if (!a) return;
+  if (volgt !== a.id) { for (const k of Object.keys(subs)) if (k.startsWith('k:')) stop(k); volgt = a.id; D.komst = null; D.vriendKomst = {}; }
+  const vr = vriendIds();
+  luister('k:ik', R('komst', a.id, 'leden', ikId()), (s) => zet({ komst: s.exists() ? s.data() : null }));
+  for (const k of Object.keys(subs)) if (k.startsWith('k:v:') && !vr.includes(k.slice(4))) { stop(k); const n = { ...D.vriendKomst }; delete n[k.slice(4)]; zet({ vriendKomst: n }); }
+  for (const v of vr) luister('k:v:' + v, R('komst', a.id, 'leden', v), (s) => { const n = { ...D.vriendKomst }; if (s.exists()) n[v] = s.data(); else delete n[v]; zet({ vriendKomst: n }); });
+}
+export const kom = (keuze = '', spel = '') => setDoc(R('komst', volgende().id, 'leden', ikId()), { keuze, spel });
+export const komNiet = () => deleteDoc(R('komst', volgende().id, 'leden', ikId()));
+export const bewaarPartij = (p) => addDoc(C('partijen'), { ...p, door: ikId() });
+export const wisPartij = (id) => deleteDoc(R('partijen', id));
+export const reserveer = (id, voor) => updateDoc(R('tweedehands', id), { voor });
+
+// ---------- bestuur ----------
+export const volgAlleKomst = (avond) => avond && luister('ak:' + avond, C('komst', avond, 'leden'), (s) => zet({ alleKomst: { ...D.alleKomst, [avond]: rij(s) } }));
+export const volgTafels = () => luister('tafels', C('tafel'), (s) => zet({ tafels: Object.fromEntries(rij(s).map((t) => [t.id, t])) }));
+export const opTafel = (avond) => (D.tafels[avond] && D.tafels[avond].spellen) || {};
+// x = 1 of -1; een grotere aftrek haalt het spel helemaal weg.
+export function noteer(avond, spel, x) {
+  const nu = opTafel(avond.id)[spel];
+  if (x < 0 && !nu) return Promise.resolve();
+  const v = x < 0 && nu.n + x <= 0 ? deleteField() : x < 0 ? { n: increment(-1) } : { n: increment(1), om: Date.now(), door: ikId() };
+  return setDoc(R('tafel', avond.id), { datum: avond.datum, spellen: { [spel]: v } }, { merge: true });
+}
+export function populariteit(jaar) {
+  const p = {};
+  for (const t of Object.values(D.tafels)) if (t.datum.startsWith(jaar)) for (const [id, s] of Object.entries(t.spellen || {})) if (s.n > 0) { p[id] = p[id] || { a: 0, k: 0 }; p[id].a++; p[id].k += s.n; }
+  return p;
+}
+export const stuurBericht = (titel, tekst) => addDoc(C('berichten'), { titel: titel.trim(), tekst: tekst.trim(), door: ikId(), tijd: Date.now() });
+export const wisBericht = (id) => deleteDoc(R('berichten', id));
+export async function zetActiviteit(a, affiche, id) {
+  const r = id ? R('agenda', id) : doc(C('agenda'));
+  if (affiche) await setDoc(R('affiches', r.id), { data: affiche });
+  await setDoc(r, { ...a, affiche: affiche ? Date.now() : a.affiche || 0 });
+}
+export async function wisActiviteit(a) { if (a.affiche) await deleteDoc(R('affiches', a.id)); await deleteDoc(R('agenda', a.id)); }
+export function afficheVan(id, v) {
+  const k = id + v; if (D.affiches[k]) return D.affiches[k];
+  if (!vraagtOp.has('a' + k)) { vraagtOp.add('a' + k); getDoc(R('affiches', id)).then((s) => s.exists() && zet({ affiches: { ...D.affiches, [k]: s.data().data } }), () => {}); }
+  return '';
+}
+export async function zetFlyer(data) { await setDoc(R('affiches', 'flyer'), { data }); await bewaarInst({ flyer: Date.now() }); }
+export const wisFlyer = async () => { await bewaarInst({ flyer: 0 }); await deleteDoc(R('affiches', 'flyer')); };
+export const teKoop = (id) => setDoc(R('tweedehands', id), { prijs: null, voor: '', verkocht: false });
+export const nietTeKoop = (id) => deleteDoc(R('tweedehands', id));
+export const zetPrijs = (id, prijs) => updateDoc(R('tweedehands', id), { prijs });
+export const zetVerkocht = (id, verkocht) => updateDoc(R('tweedehands', id), { verkocht });
+export const zetTop5 = (spellen) => setDoc(R('top5', ikId()), { spellen });
+
+// ---------- beheer ----------
+export function volgBeheer() {
+  haalLeden();
+  luister('bestuurslijst', C('bestuur'), (s) => zet({ bestuur: rij(s).map((x) => x.id).sort() }));
+  luister('mails', C('prive'), (s) => zet({ mails: Object.fromEntries(rij(s).map((x) => [x.id, x.mail])) }));
+}
+export const haalPartijen = () => getDocs(query(C('partijen'), orderBy('datum', 'desc'), limit(3000))).then((s) => zet({ allePartijen: rij(s) }), () => {});
+export const zetBestuur = (mail) => setDoc(R('bestuur', mail), { sinds: Date.now() });
+export async function wisBestuur(mail) {
+  await deleteDoc(R('bestuur', mail));
+  const uid = Object.keys(D.mails).find((u) => D.mails[u] === mail);
+  if (uid && D.top5[uid]) await deleteDoc(R('top5', uid));
+}
+export const blokkeer = (uid, geblokkeerd) => updateDoc(R('leden', uid), { geblokkeerd });
+export async function startklaar(lijst, verkoop, agenda, flyer) {
+  const b = writeBatch(db);
+  b.set(R('club', 'spellen'), { lijst });
+  agenda.forEach((a) => b.set(R('agenda', a.datum + '-' + a.soort), a));
+  verkoop.forEach((id) => b.set(R('tweedehands', id), { prijs: null, voor: '', verkocht: false }));
+  b.set(R('affiches', 'flyer'), { data: flyer });
+  b.set(R('club', 'instellingen'), { titel: 'Volgende spelavond', formulier: '', inkom: '€ 2', flyer: Date.now(), kijker: [], rechtenUit: [], blokkenUit: [] });
+  await b.commit();
+}

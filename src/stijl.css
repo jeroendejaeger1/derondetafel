@@ -1,0 +1,47 @@
+:root { --k: #1e7090; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #2e1c12; background: #d3bda9; font: 16px/1.4 'Nunito Sans Variable', system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, .kop { font-family: 'Londrina Solid', Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.08; }
+h1, h2 { color: #1e7090; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .65; }
+a { color: #1e7090; }
+:focus-visible { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+.fotoknop:focus-within { outline: 3px solid #2b6cb0; outline-offset: 2px; }
+.hout { background: #d3bda9 url('./beeld/hout.webp') top center / 780px auto repeat; }
+.hex { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.hex.tekst { position: absolute; width: 136px; height: 118px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: 'Londrina Solid', Impact, sans-serif; line-height: 1; text-transform: uppercase; }
+.gsm { max-width: 560px; height: 100vh; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+.gsm > header { display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
+.gsm > main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.gsm > nav { display: grid; padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #d8e3e6; }
+.gsm > nav button { position: relative; min-height: 54px; border: 0; border-radius: 12px; font-weight: 600; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.gsm > nav img { width: 28px; height: 28px; object-fit: contain; display: block; }
+.stip { position: absolute; top: 2px; right: 14%; min-width: 20px; height: 20px; border-radius: 10px; background: #c0305a; color: #fff; font-size: 13px; line-height: 20px; }
+.beheer { min-height: 100vh; display: flex; flex-wrap: wrap; background: #fff; }
+.beheer > aside { flex: 1 1 230px; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; background-size: 1100px auto; }
+.beheer > aside nav { display: flex; flex-direction: column; gap: 4px; }
+.beheer > aside nav button { min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; text-align: left; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+.beheer > aside nav img { width: 28px; height: 28px; object-fit: contain; }
+.beheer > main { flex: 999 1 560px; min-width: 0; padding: 32px clamp(16px, 3vw, 40px); display: flex; flex-direction: column; gap: 22px; }
+.poort { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+.kaart { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; }
+.veld { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid #6f929d; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 400; }
+textarea.veld { padding: 12px 14px; }
+.lab { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.vol, .rand { min-height: 44px; padding: 0 16px; border: 2px solid var(--k); border-radius: 12px; font-weight: 700; flex: none; }
+.vol { background: var(--k); color: #fff; }
+.rand { background: #fff; }
+.groot { min-height: 52px; font-size: 17px; }
+label.rand { position: relative; display: inline-grid; place-items: center; overflow: hidden; justify-self: start; align-self: flex-start; }
+label.rand input { position: absolute; inset: 0; opacity: 0; font-size: 0; cursor: pointer; }
+.link { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: #1e7090; font-weight: 700; text-decoration: underline; }
+.kaart .link { align-self: center; min-height: 36px; }
+.melding { padding: 12px 16px; border-radius: 14px; background: #e2eff3; }
+.fout { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 20px; background: #fbe6ec; color: #8f1f40; font-weight: 700; }
+.stappen { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 14px; }
+.stappen li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; font-size: 17px; }
+.stappen li::before { content: counter(s); width: 44px; height: 38px; display: grid; place-items: center; background: #c0305a; color: #fff; font: 24px 'Londrina Solid', Impact, sans-serif; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
