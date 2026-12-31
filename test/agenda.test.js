@@ -58,3 +58,9 @@ test('prive blijft weg, marathon na middernacht en hele dag kloppen', () => {
   G.zetApp('h', { van: '10:00' }); run(); assert.ok(Object.values(ev).find((x) => x.summary === 'Uitstap').start.dateTime); assert.deepEqual(run(), ['Alles is al gelijk.']);
 });
 test('voorbij blijft staan in de app', () => { avond('oud', { datum: over(-40) }); run(); assert.deepEqual(Object.keys(ev), []); assert.equal(Object.keys(app()).length, 1); });
+test('de echte clubagenda: niets dubbel, verschil in uur gemeld', () => {
+  avond('a'); avond('m', { soort: 'marathon', titel: 'Spellenmarathon', datum: over(30), van: '14:00', tot: '00:00' });
+  zet('x', { summary: 'Spellenclub De Ronde Tafel', start: T(A, '20:00'), end: T(A, '23:30') }); zet('y', { summary: 'Spellenmarathon De Ronde Tafel', start: T(over(30), '13:00'), end: T(over(30), '23:00') });
+  const l = run(); assert.equal(l.length, 2); assert.match(l.join(), /LET OP: in de app begint het om 14:00/); assert.equal(Object.keys(app()).length, 2); assert.equal(Object.keys(ev).length, 2); assert.deepEqual(run(), ['Alles is al gelijk.']);
+  zet('y', { start: T(over(30), '14:00') }); run(); assert.deepEqual(run(), ['Alles is al gelijk.']); assert.equal(app().m.w.van, '14:00'); assert.equal(app().m.w.tot, '00:00');
+});

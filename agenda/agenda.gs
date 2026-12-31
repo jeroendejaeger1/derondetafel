@@ -71,12 +71,12 @@ function zetGelijk(proef) {
     if (gekend[ev]) return;
     var e = ag[ev];
     if (e.w.datum < vandaag) return;
-    var zelfde = losApp.filter(function (id) { var a = app[id]; return a.w.datum === e.w.datum && (plat(a.w.titel) === plat(e.w.titel) || (a.soort !== 'activiteit' && a.soort === soort(e.w.titel))); })[0];
+    var zelfde = losApp.filter(function (id) { var a = app[id]; return a.w.datum === e.w.datum && (plat(a.w.titel) === plat(e.w.titel) || (a.soort !== 'activiteit' && a.soort === soort(e.w.titel)) || (a.w.van && a.w.van === e.w.van)); })[0];
     if (zelfde) {
       losApp.splice(losApp.indexOf(zelfde), 1);
       var a = app[zelfde], vul = {};
       ['tot', 'plaats', 'tekst'].forEach(function (v) { if (!a.w[v] && e.w[v] && (v !== 'tot' || a.w.van === e.w.van)) vul[v] = e.w[v]; });
-      return doe('Koppel: ' + naam(e.w) + ' staat al in beide', function () { if (Object.keys(vul).length) zetApp(zelfde, vul); bewaar(zelfde, { ev: ev, app: meng(a.w, vul), ag: e.w }); });
+      return doe('Koppel: ' + naam(e.w) + ' staat al in beide' + (a.w.van !== e.w.van ? '. LET OP: in de app begint het om ' + (a.w.van || 'geen uur') : ''), function () { if (Object.keys(vul).length) zetApp(zelfde, vul); bewaar(zelfde, { ev: ev, app: meng(a.w, vul), ag: e.w }); });
     }
     doe('App: nieuw ' + naam(e.w), function () {
       var id = 'g' + Utilities.getUuid().replace(/-/g, ''), w = meng(e.w, { soort: soort(e.w.titel), affiche: 0 });
@@ -175,7 +175,7 @@ function dag(d) { return Utilities.formatDate(d, ZONE, 'yyyy-MM-dd'); }
 function uur(d) { return Utilities.formatDate(d, ZONE, 'HH:mm'); }
 function later(datum, n) { var d = new Date(datum + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function plat(s) { return String(s || '').trim().toLowerCase(); }
-function soort(t) { return /marathon/i.test(t) ? 'marathon' : /spel(len)?avond|clubavond/i.test(t) ? 'spelavond' : 'activiteit'; }
+function soort(t) { return /marathon/i.test(t) ? 'marathon' : /spel(len)?avond|clubavond|spellenclub/i.test(t) ? 'spelavond' : 'activiteit'; }
 function naam(w) { return w.titel + ' (' + w.datum + (w.van ? ' om ' + w.van : '') + ')'; }
 function meng(a, b) { var u = {}; [a, b].forEach(function (o) { Object.keys(o).forEach(function (k) { u[k] = o[k]; }); }); return u; }
 function schoon(h) { return h.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim(); }
