@@ -40,6 +40,12 @@ onAuthStateChanged(auth, async (user) => {
   Object.values(subs).forEach((f) => f()); subs = {}; vraagtOp.clear();
   D = leeg();
   if (!user) return zet({ gestart: true });
+  // Wie het mailadres net bevestigde, heeft soms nog een oud inlogbewijs (tot een uur). De regels
+  // kijken daarnaar en weigeren dan alles van het bestuur, dus eerst vernieuwen.
+  if (user.emailVerified) {
+    try { if (!(await user.getIdTokenResult()).claims.email_verified) await user.getIdToken(true); } catch { /* geen internet: later opnieuw */ }
+    if (auth.currentUser !== user) return;
+  }
   zet({ user, mailOk: user.emailVerified });
   rollen();
   luister('ik', R('leden', user.uid), (s) => {
