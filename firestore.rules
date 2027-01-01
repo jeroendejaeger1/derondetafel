@@ -8,7 +8,17 @@ service cloud.firestore {
     function mail() { return request.auth.token.get('email', '').lower(); }
     // Rechten hangen aan een mailadres, dus dat adres moet bevestigd zijn.
     function zeker() { return ingelogd() && request.auth.token.get('email_verified', false) == true; }
-    function isBeheer() { return zeker() && mail() in ['BEHEER_MAILADRES']; }
+    // De hoofdbeheerder staat enkel hier. Alleen die kan anderen beheerder maken (vinkje "beheer" bij het bestuur).
+    function hoofden() { return ['BEHEER_MAILADRES']; }
+    function isHoofd() { return zeker() && mail() in hoofden(); }
+    function isBeheer() {
+      return isHoofd() || (isBestuur()
+        && get(/databases/$(db)/documents/bestuur/$(mail())).data.get('beheer', false) == true && isLid());
+    }
+    function isHoofdLid(uid) {
+      return exists(/databases/$(db)/documents/prive/$(uid))
+        && get(/databases/$(db)/documents/prive/$(uid)).data.mail in hoofden();
+    }
     function isBestuur() {
       return zeker() && exists(/databases/$(db)/documents/bestuur/$(mail()));
     }
@@ -27,13 +37,17 @@ service cloud.firestore {
     }
     function kort(v, n) { return v is string && v.size() <= n; }
 
-    // Bestaat enkel om te weten of iemand beheerder is.
-    match /beheer/{id} { allow get: if isBeheer(); }
+    // Bestaat enkel om te weten of iemand beheerder of hoofdbeheerder is.
+    match /beheer/{id} { allow get: if (id == 'ik' && isBeheer()) || (id == 'hoofd' && isHoofd()); }
 
     // Mailadressen van het bestuur: enkel het beheer ziet de lijst.
     match /bestuur/{adres} {
       allow get: if isBeheer() || (ingelogd() && mail() == adres);
-      allow list, write: if isBeheer();
+      allow list: if isBeheer();
+      // Een beheerder regelt het bestuur, maar kan niemand beheerder maken of een beheerder weghalen.
+      allow create: if isHoofd() || (isBeheer() && request.resource.data.keys().hasOnly(['sinds']));
+      allow update: if isHoofd() || (isBeheer() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['beheer']));
+      allow delete: if isHoofd() || (isBeheer() && resource.data.get('beheer', false) != true);
     }
 
     // Instellingen en spellenlijst.
@@ -49,7 +63,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['naam', 'pion', 'foto', 'sinds']);
       allow update: if (uid == ik() && isLid() && profiel()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['naam', 'pion', 'foto']))
-        || (isBeheer() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geblokkeerd', 'foto']));
+        || (isBeheer() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto']))
+        || (isBeheer() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geblokkeerd'])
+          && (isHoofd() || !isHoofdLid(uid)));
       allow delete: if uid == ik() && isLid();
       function profiel() {
         let d = request.resource.data;

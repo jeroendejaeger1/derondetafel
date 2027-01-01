@@ -14,7 +14,7 @@ import { clubdag, verrijk } from './hulp.js';
 const leeg = () => ({
   gestart: false, user: null, lid: undefined, beheer: false, bestuurslid: false, mailOk: false,
   inst: undefined, spellen: [], agenda: [], berichten: [], tweede: {}, vrienden: [], leden: {}, alleLeden: false, fotos: {}, affiches: {},
-  partijen: [], allePartijen: null, komst: null, vriendKomst: {}, alleKomst: {}, tafels: {}, top5: {}, bestuur: [], mails: {}, fout: ''
+  partijen: [], allePartijen: null, komst: null, vriendKomst: {}, alleKomst: {}, tafels: {}, top5: {}, bestuur: [], beheerders: [], hoofd: false, oudeRegels: false, mails: {}, fout: ''
 });
 export let D = leeg();
 let tik = () => {};
@@ -61,8 +61,20 @@ onAuthStateChanged(auth, async (user) => {
 });
 async function rollen() {
   const u = auth.currentUser; if (!u) return;
-  getDoc(R('beheer', 'ik')).then(() => zet({ beheer: true }), () => zet({ beheer: false }));
-  if (u.email) luister('rol', R('bestuur', u.email.toLowerCase()), (s) => zet({ bestuurslid: s.exists() }));
+  let vlag = false;
+  kijkBeheer();
+  if (u.email) luister('rol', R('bestuur', u.email.toLowerCase()), (s) => {
+    zet({ bestuurslid: s.exists() });
+    // Beheer gekregen of verloren terwijl de app open is.
+    const nu = s.exists() && !!s.data().beheer; if (nu !== vlag) { vlag = nu; kijkBeheer(); }
+  });
+}
+// De database zegt wie beheerder is, en wie hoofdbeheerder: enkel die geeft beheersrechten.
+export async function kijkBeheer() {
+  const u = auth.currentUser, mag = (id) => getDoc(R('beheer', id)).then(() => true, () => false);
+  const [beheer, hoofd, oud] = await Promise.all(['ik', 'hoofd', 'proef'].map(mag));
+  // Oude regels (van voor de beheersrechten) laten elke naam toe, dus ook "proef".
+  if (auth.currentUser === u) zet({ beheer, hoofd: beheer && hoofd, oudeRegels: beheer && oud });
 }
 function alsLid() {
   const u = ikId();
@@ -223,11 +235,12 @@ export const wisselTop5 = (id) => { const t = D.top5[ikId()] || []; return t.inc
 // ---------- beheer ----------
 export function volgBeheer() {
   haalLeden();
-  luister('bestuurslijst', C('bestuur'), (s) => zet({ bestuur: rij(s).map((x) => x.id).sort() }));
+  luister('bestuurslijst', C('bestuur'), (s) => zet({ bestuur: rij(s).map((x) => x.id).sort(), beheerders: rij(s).filter((x) => x.beheer).map((x) => x.id) }));
   luister('mails', C('prive'), (s) => zet({ mails: Object.fromEntries(rij(s).map((x) => [x.id, x.mail])) }));
 }
 export const haalPartijen = () => getDocs(query(C('partijen'), orderBy('datum', 'desc'), limit(3000))).then((s) => zet({ allePartijen: rij(s) }), () => {});
 export const zetBestuur = (mail) => setDoc(R('bestuur', mail), { sinds: Date.now() });
+export const zetBeheerder = (mail, beheer) => updateDoc(R('bestuur', mail), { beheer });
 export async function wisBestuur(mail) {
   await deleteDoc(R('bestuur', mail));
   const uid = Object.keys(D.mails).find((u) => D.mails[u] === mail);

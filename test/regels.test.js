@@ -130,3 +130,36 @@ test('partij met zeven vrienden blijft binnen de grens van de regels', async () 
   await env.withSecurityRulesDisabled(async (c) => { for (const x of v) await setDoc(doc(c.firestore(), 'vrienden/anke_' + x), { leden: ['anke', x], van: x, ok: true }); });
   await ja(setDoc(doc(A(), 'partijen/8'), { door: 'anke', spel: '1', datum: '2027-01-08', spelers: ['anke', ...v], gasten: [], won: '', score: 8 }));
 });
+test('beheersrechten: enkel de hoofdbeheerder geeft ze, en ze werken', async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'prive/baas'), { mail: 'baas@x.be' }); await setDoc(doc(c.firestore(), 'bestuur/tom@x.be'), { sinds: 1 }); });
+  await nee(updateDoc(doc(B(), 'bestuur/bram@x.be'), { beheer: true }));
+  await nee(getDoc(doc(BEH(), 'beheer/proef')));
+  await ja(getDoc(doc(BEH(), 'beheer/hoofd')));
+  await ja(updateDoc(doc(BEH(), 'bestuur/bram@x.be'), { beheer: true }));
+  // Bram is nu beheerder
+  await ja(getDoc(doc(B(), 'beheer/ik')));
+  await nee(getDoc(doc(B(), 'beheer/hoofd')));
+  await nee(getDoc(doc(wie('bram', 'bram@x.be', false), 'beheer/ik')));
+  await ja(setDoc(doc(B(), 'club/instellingen'), { titel: 'x' }, { merge: true }));
+  await ja(setDoc(doc(B(), 'agenda/1'), { titel: 'x' }));
+  await ja(getDocs(collection(B(), 'bestuur')));
+  await ja(getDocs(collection(B(), 'prive')));
+  await ja(getDocs(collection(B(), 'partijen')));
+  await ja(setDoc(doc(B(), 'bestuur/anke@x.be'), { sinds: 1 }));
+  await ja(deleteDoc(doc(B(), 'bestuur/anke@x.be')));
+  await ja(updateDoc(doc(B(), 'leden/tom'), { geblokkeerd: true }));
+  // maar maakt geen andere beheerders en raakt de hoofdbeheerder niet
+  await nee(setDoc(doc(B(), 'bestuur/anke@x.be'), { sinds: 1, beheer: true }));
+  await nee(updateDoc(doc(B(), 'bestuur/tom@x.be'), { beheer: true }));
+  await nee(updateDoc(doc(B(), 'leden/baas'), { geblokkeerd: true }));
+  await ja(updateDoc(doc(BEH(), 'bestuur/tom@x.be'), { beheer: true }));
+  await nee(deleteDoc(doc(B(), 'bestuur/tom@x.be')));
+  await nee(updateDoc(doc(B(), 'bestuur/tom@x.be'), { beheer: false }));
+  await nee(setDoc(doc(B(), 'bestuur/tom@x.be'), { sinds: 2 }));
+  await nee(setDoc(doc(T(), 'club/instellingen'), {})); // Tom is beheerder maar geblokkeerd
+  // afgenomen: meteen gedaan
+  await ja(updateDoc(doc(BEH(), 'bestuur/bram@x.be'), { beheer: false }));
+  await nee(getDoc(doc(B(), 'beheer/ik')));
+  await nee(setDoc(doc(B(), 'club/instellingen'), {}));
+  await ja(setDoc(doc(B(), 'top5/bram'), { spellen: ['1'] }));
+});

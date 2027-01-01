@@ -152,6 +152,7 @@ export function Gsm() {
   let tab = U.tab;
   if (BVIEW[tab] && (!best || (RECHT[tab] && !X.mag(RECHT[tab])))) tab = 'start';
   if (tab === 'log' && !X.toont('loggen')) tab = 'start';
+  if (!VIEW[tab] && !BVIEW[tab] && tab !== 'installeren') tab = 'start'; // tabblad van het beheer
   useEffect(() => { if (tab === 'vrienden' || BVIEW[tab]) X.haalLeden(); if (BVIEW[tab]) { if (v && X.mag('komst')) X.volgAlleKomst(v.id); if (X.mag('tafel') || X.mag('populariteit')) X.volgTafels(); } }, [tab, v && v.id]);
   const $ = BVIEW[tab] ? bestuur() : leden(), V = VIEW[tab] || BVIEW[tab], g = gezicht(X.ikId());
   const nieuw = D.berichten.filter((b) => b.tijd > gelezenTot() && b.door !== X.ikId()).length;
