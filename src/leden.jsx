@@ -2,7 +2,7 @@
 import { useEffect } from 'preact/hooks';
 import * as X from './data.js';
 import { U, set, veld, doe, zeker } from './ui.js';
-import { beeld, spelbeeld, PIONNEN, verklein } from './beeld.js';
+import { beeld, spelbeeld, verklein } from './beeld.js';
 import { gezicht, Installeren, isApp } from './delen.jsx';
 import * as H from './hulp.js';
 import * as L from './schermen/leden-beeld.jsx';
@@ -94,7 +94,7 @@ function leden() {
     vriendWeg: zeker('vriend', 'Verwijder deze vriend', () => { const x = D.vrienden.find((y) => y.wie === U.vriend); if (x) doe(() => X.geenVriend(x.id), () => ga('vrienden')); }),
     berichten: D.berichten.map((b) => ({ titel: b.titel, tekst: b.tekst, van: X.naamVan(b.door) + ', ' + new Date(b.tijd).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' }) })),
     pion: beeld('pion-' + D.lid.pion), foto: X.fotoVan(u), heeftFoto: !!D.lid.foto, geenFoto: !D.lid.foto, wisFoto: () => doe(() => X.wisFoto()),
-    pionnen: PIONNEN.map((n) => ({ naam: 'Pion ' + n, src: beeld('pion-' + n), aan: D.lid.pion === n, rand: D.lid.pion === n && !D.lid.foto ? '#c0305a' : 'transparent', kies: () => doe(async () => { await X.wijzigProfiel({ pion: n }); if (D.lid.foto) await X.wisFoto(); }) })),
+    pionNu: D.lid.pion, kiesPion: (n) => doe(async () => { await X.wijzigProfiel({ pion: n }); if (D.lid.foto) await X.wisFoto(); }),
     kiesFoto: async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; set({ profielMeld: 'Je foto wordt bewaard.' }); let data; try { data = await verklein(f, 360, 312, true, 145000); } catch { return set({ profielMeld: 'Die foto kan ik niet lezen. Kies een andere.' }); } await doe(() => X.zetFoto(data)); set({ profielMeld: '' }); },
     mijnNaam: U.mijnNaam ?? D.lid.naam, mijnNaamW: veld('mijnNaam'), bewaarNaam: () => { const n = (U.mijnNaam ?? D.lid.naam).trim(); if (n) doe(() => X.wijzigProfiel({ naam: n }), () => set({ mijnNaam: undefined, profielMeld: 'Je naam is bewaard.' })); }, profielMeld: U.profielMeld,
     nietBevestigd: !D.mailOk, bevestigd: () => doe(X.controleerMail, (ok) => set({ profielMeld: ok ? 'Je mailadres is bevestigd.' : 'Nog niet bevestigd. Klik eerst op de link in de mail.' })), mailOpnieuw: () => doe(X.stuurBevestiging, () => set({ profielMeld: 'De mail is opnieuw verstuurd.' })),

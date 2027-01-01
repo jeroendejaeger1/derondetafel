@@ -1,7 +1,13 @@
 const B = import.meta.glob('./beeld/**/*.webp', { eager: true, query: '?url', import: 'default' });
 export const beeld = (naam) => B[`./beeld/${naam}.webp`];
 export const spelbeeld = (id) => B[`./beeld/spel/${id}.webp`] || '';
-export const PIONNEN = ['ridder', 'tovenaar', 'piraat', 'ontdekker', 'koning', 'bril', 'sjaal', 'koptelefoon', 'bloemen', 'detective', 'astronaut', 'kok'];
+// De naam wordt bij het lid bewaard: nooit hernoemen of weghalen, enkel bijvoegen.
+export const PIONNEN = {
+  Klassiek: ['ridder', 'tovenaar', 'piraat', 'ontdekker', 'koning', 'bril', 'sjaal', 'koptelefoon', 'bloemen', 'detective', 'astronaut', 'kok'],
+  Helden: ['viking', 'samoerai', 'brandweer', 'cowboy', 'nar', 'farao', 'duiker', 'piloot', 'superheld', 'schilder', 'afgestudeerd', 'ninja'],
+  Dieren: ['vos', 'beer', 'konijn', 'uil', 'kat', 'leeuw', 'wolf', 'panda', 'bij', 'draak', 'eenhoorn', 'inktvis'],
+  Spelavond: ['dobbelsteen', 'speelkaarten', 'feesthoed', 'muts', 'zonnebril', 'pet', 'strik', 'snor', 'zweetband', 'strohoed', 'haarstrik', 'slaapmuts']
+};
 
 // Verkleint een gekozen of net gemaakte foto in de browser tot een kleine jpeg (data-URL).
 export async function verklein(bestand, breed, hoog, vul, max) {

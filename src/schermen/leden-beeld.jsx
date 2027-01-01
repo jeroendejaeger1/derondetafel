@@ -1,5 +1,5 @@
 import { beeld } from '../beeld.js';
-import { ZesMidden, SpelImg, Gezicht } from '../delen.jsx';
+import { ZesMidden, SpelImg, PionKeuze, Gezicht } from '../delen.jsx';
 
 export const StartV = ($) => <>
 <section style="padding: 0 0 22px; display: flex; flex-direction: column; gap: 14px">
@@ -169,7 +169,7 @@ export const ProfielV = ($) => <>
 <div style="display: flex; gap: 8px; margin-top: -10px"><input id="mijnnaam" type="text" maxlength="40" value={$.mijnNaam} onInput={$.mijnNaamW} class="veld" /><button type="button" class="rand" onClick={$.bewaarNaam}>Bewaar</button></div>
 {$.profielMeld && <p role="status" class="melding">{$.profielMeld}</p>}
 <h2 style="font-size: 27px">Kies je pion</h2>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">{$.pionnen.map((q) => <><button type="button" onClick={q.kies} aria-pressed={q.aan} aria-label={q.naam} style={`height: 84px; padding: 0; border: 3px solid ${q.rand}; border-radius: 14px; background: #e2eff3; display: grid; place-items: center`}><img src={q.src} alt="" style="width: 66px; height: 66px; object-fit: contain; display: block" /></button></>)}</div>
+<PionKeuze gekozen={$.pionNu} bleek={$.heeftFoto} kies={$.kiesPion} />
 <h2 style="font-size: 27px">Of een eigen foto</h2>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label class="fotoknop" style="position: relative; min-height: 52px; border-radius: 12px; display: grid; place-items: center; text-align: center; font-weight: 700; overflow: hidden; background: var(--k); color: #ffffff">Maak een foto<input type="file" accept="image/*" capture="user" onChange={$.kiesFoto} style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0" /></label><label class="fotoknop" style="position: relative; min-height: 52px; border-radius: 12px; display: grid; place-items: center; text-align: center; font-weight: 700; overflow: hidden; border: 2px solid var(--k); box-sizing: border-box; background: #ffffff">Kies een foto<input id="foto" type="file" accept="image/*" onChange={$.kiesFoto} style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0" /></label></div>
 <p>Je foto is zichtbaar voor andere clubleden, bijvoorbeeld in het leaderboard. Je kunt ze altijd weer weghalen.</p>

@@ -6,8 +6,8 @@ import '@fontsource-variable/nunito-sans';
 import './stijl.css';
 import * as X from './data.js';
 import { opUi, set, wis, U } from './ui.js';
-import { beeld, PIONNEN } from './beeld.js';
-import { Installeren, isApp } from './delen.jsx';
+import { beeld } from './beeld.js';
+import { PionKeuze, Installeren, isApp } from './delen.jsx';
 import { Gsm } from './leden.jsx';
 import { Beheer } from './beheer.jsx';
 import './vers.js';
@@ -45,7 +45,7 @@ function Profiel() {
     <form onSubmit={klaar} style="display: flex; flex-direction: column; gap: 14px">
       <label class="lab">Jouw naam, zoals ze je in de club kennen<input class="veld" maxlength="40" required autocomplete="name" value={naam} onInput={(e) => zetNaam(e.target.value)} /></label>
       <p style="font-weight: 600">Kies je pion</p>
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: -6px">{PIONNEN.map((p) => <button type="button" aria-pressed={p === pion} aria-label={'Pion ' + p} onClick={() => zetPion(p)} style={`height: 76px; padding: 0; border: 3px solid ${p === pion ? '#c0305a' : 'transparent'}; border-radius: 14px; background: #e2eff3; display: grid; place-items: center`}><img src={beeld('pion-' + p)} alt="" style="width: 58px; height: 58px; object-fit: contain" /></button>)}</div>
+      <PionKeuze gekozen={pion} kies={zetPion} />
       <p style="font-size: 14px">Andere leden zien je naam en je pion. Een eigen foto kies je later in je profiel.</p>
       <button class="vol groot">Klaar</button><p role="alert" style="color: #b02a51; font-weight: 700">{meld}</p>
     </form>

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { beeld, verklein } from './beeld.js';
+import { PIONNEN, beeld, verklein } from './beeld.js';
 import * as X from './data.js';
 import { doe } from './ui.js';
 
@@ -10,6 +10,14 @@ export const Gezicht = ({ wie }) => wie.foto
 export const gezicht = (uid) => ({ pion: X.lidVan(uid).pion, foto: X.fotoVan(uid) });
 
 const LEEG = { soort: 'spelavond', titel: 'Spelavond', datum: '', van: '20:00', tot: '', plaats: '', tekst: '', affiche: 0 };
+// Pion kiezen, per groep van twaalf. Opent op de groep van de huidige pion. bleek: er is een eigen foto, dus geen pion actief.
+export function PionKeuze({ gekozen, kies, bleek }) {
+  const [groep, zet] = useState(() => Object.keys(PIONNEN).find((g) => PIONNEN[g].includes(gekozen)) || 'Klassiek');
+  return <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">{Object.keys(PIONNEN).map((g) => <button key={g} type="button" aria-pressed={g === groep} onClick={() => zet(g)} style={`min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #1e7090; background: ${g === groep ? '#1e7090' : '#ffffff'}; color: ${g === groep ? '#ffffff' : '#2e1c12'}; font-weight: 500`}>{g}</button>)}</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">{PIONNEN[groep].map((n) => { const aan = n === gekozen; return <button key={n} type="button" aria-pressed={aan} aria-label={'Pion ' + n} onClick={() => kies(n)} style={`height: 84px; padding: 0; border: 3px solid ${aan && !bleek ? '#c0305a' : 'transparent'}; border-radius: 14px; background: #e2eff3; display: grid; place-items: center`}><img src={beeld('pion-' + n)} alt="" style="width: 66px; height: 66px; object-fit: contain; display: block" /></button>; })}</div>
+  </div>;
+}
 // Spelbeeld in een zeshoek, met de uitsnede die in het beheer gekozen is.
 const snitStijl = ({ x, y, z }) => `width: 100%; height: 100%; object-fit: cover; display: block; object-position: ${x}% ${y}%; transform-origin: ${x}% ${y}%; transform: scale(${z})`;
 export const SpelImg = ({ src, snit = X.snitVan(src) }) => <img src={src} alt="" draggable={false} style={snitStijl(snit)} />;
