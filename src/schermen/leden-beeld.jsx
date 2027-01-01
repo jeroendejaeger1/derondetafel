@@ -6,7 +6,7 @@ export const StartV = ($) => <>
 <div style="padding: 0 20px; display: flex; flex-direction: column"><h1 style="font-size: 40px; color: #2e1c12">{$.titel}</h1><p style="font-family: Caveat, cursive; font-weight: 700; font-size: 24px; line-height: 1.1; color: #2e1c12">{$.ondertitel}</p></div>
 <div style="height: 366px; overflow: hidden"><div style="position: relative; width: 390px; height: 366px; left: 50%; margin-left: -195px">
 {$.zeshoeken.map((z) => <div class="hex" style={`position: absolute; left: ${z.x}px; top: ${z.y}px; width: 136px; height: 118px`}><img src={z.src} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" /></div>)}
-<ZesMidden m={$.midden} />
+<ZesMidden m={$.midden} beelden={$.middenBeeld} />
 </div></div>
 {$.kanKomen && <button type="button" onClick={$.komToggle} aria-pressed={$.kom} style="margin: 0 20px; min-height: 52px; border: 0; border-radius: 12px; background: #1e7090; color: #ffffff; font-weight: 800; font-size: 18px">{$.komLabel}</button>}
 </section>

@@ -12,6 +12,17 @@ import * as V from './schermen/beheer-beeld.jsx';
 const k = 'var(--k)';
 const knop = (v) => ({ aan: v, bg: v ? k : '#ffffff', fg: v ? '#ffffff' : '#2e1c12' });
 const schakel = (v) => ({ aan: v, bg: v ? k : '#7d8a8e', kant: v ? 'flex-end' : 'flex-start' });
+// De drie zeshoeken in het midden van de startpagina.
+function zeshoeken(inst) {
+  const z = { ...H.zesInst(inst), ...U.zes }, nr = (o) => set({ zesMeld: '', zes: { ...U.zes, ...o } }), plaatjes = X.aanbod().filter((g) => g.beeld);
+  return {
+    zes: [['datum', 'Datum'], ['uur', 'Uur'], ['tekst', 'Eigen tekst']].map(([n, naam]) => ({ naam, aan: z[n], kies: () => nr({ [n]: !z[n] }) })), zesTekst: z.tekst,
+    zesVelden: ['boven', 'midden', 'onder'].map((n) => ({ n, waarde: z[n], wijzig: (e) => nr({ [n]: e.target.value }) })),
+    midden: H.zesToon(z, X.volgende()), middenBeeld: [0, 1, 2].map((i) => (plaatjes[i] || {}).beeld || beeld('hout')),
+    zesBewaar: () => { if (z.tekst && !(z.boven + z.midden + z.onder).trim()) return set({ zesMeld: 'Vul een tekst in, of vink "Eigen tekst" uit.' }); doe(() => X.bewaarInst({ zes: { ...z, boven: z.boven.trim(), midden: z.midden.trim(), onder: z.onder.trim() } }), () => set({ zes: undefined, zesMeld: 'Bewaard. Leden zien het meteen.' })); },
+    zesMeld: U.zesMeld
+  };
+}
 const RECHTEN = [['tafel', 'Noteren wat op tafel ligt'], ['komst', 'Zien wie komt'], ['berichten', 'Berichten sturen'], ['agenda', 'Activiteiten toevoegen'], ['tweedehands', '2dehands beheren'], ['top5', 'Top 5 kiezen'], ['populariteit', 'Populariteit bekijken']];
 const BLOKKEN = [['aankondiging', 'Knop "Ik kom"'], ['voorkeur', 'Voorkeur voor een spel'], ['kijker', 'Spellen in de kijker'], ['marathon', 'Spellenmarathon'], ['loggen', 'Partijen loggen'], ['top5', 'Top 5 van het bestuur'], ['tweedehands', '2dehands'], ['leaderboard', 'Leaderboard']];
 const NAV = [['editie', 'Spelavond', 'dobbelsteen', V.EditieV], ['pop', 'Populariteit', 'trofee', V.PopV], ['spellen', 'Spellen', 'kaarten', V.SpellenV], ['agenda', 'Agenda en affiches', 'kalender', V.AgendaV], ['bericht', 'Berichten', 'tekstballon', V.BerichtV], ['tweede', '2dehands', 'prijskaart', V.TweedeV], ['best', 'Bestuur', 'schild', V.BestV], ['leden', 'Leden', 'pionnen', V.LedenV], ['app', 'App aanpassen', 'kist', V.AppV]];
@@ -67,8 +78,9 @@ function gegevens() {
       const m = D.mails[u], b = D.bestuur.includes(m), ik = u === X.ikId(), f = zeker('f' + u, 'Haal foto weg', () => doe(() => X.wisFoto(u))), z = zeker('z' + u, l.geblokkeerd ? 'Deblokkeer' : 'Blokkeer', () => doe(() => X.blokkeer(u, !l.geblokkeerd)));
       return { naam: l.naam, ...gezicht(u), info: `${m || 'mailadres volgt'}, ${perLid[u] || 0} partijen gelogd${l.geblokkeerd ? ', geblokkeerd' : ''}`, ...knop(b), label: ik ? 'Beheer' : b ? 'Bestuur' : 'Lid', kies: () => m && !ik && doe(() => (b ? X.wisBestuur(m) : X.zetBestuur(m))), fotoWeg: !!l.foto && f.tik, fotoWegL: f.tekst, blok: !ik && z.tik, blokL: z.tekst };
     }),
-    welkom: U.welkom ?? (inst.titel || ''), welkomW: veld('welkom'), form: U.form ?? (inst.formulier || ''), formW: veld('form'), zes: Object.keys(H.ZESTEKST).map((k) => ({ k, waarde: U[k] ?? inst[k] ?? H.ZESTEKST[k], wijzig: veld(k) })), midden: H.zesTekst({ ...inst, ...Object.fromEntries(Object.keys(H.ZESTEKST).filter((k) => U[k] !== undefined).map((k) => [k, U[k]])) }, X.volgende()), naarAgenda: () => set({ tab: 'agenda' }), tekstMeld: U.tekstMeld,
-    bewaarTekst: () => { const f = (U.form ?? (inst.formulier || '')).trim(); if (f && !/^https:\/\/\S+$/.test(f)) return set({ tekstMeld: 'De link moet met https:// beginnen.' }); doe(() => X.bewaarInst({ titel: (U.welkom ?? (inst.titel || '')).trim(), formulier: f, ...Object.fromEntries(Object.keys(H.ZESTEKST).filter((k) => U[k] !== undefined).map((k) => [k, U[k].trim()])) }), () => set({ welkom: undefined, form: undefined, ...Object.fromEntries(Object.keys(H.ZESTEKST).map((k) => [k, undefined])), tekstMeld: 'Bewaard. Leden zien het meteen.' })); },
+    welkom: U.welkom ?? (inst.titel || ''), welkomW: veld('welkom'), form: U.form ?? (inst.formulier || ''), formW: veld('form'), naarAgenda: () => set({ tab: 'agenda' }), tekstMeld: U.tekstMeld,
+    bewaarTekst: () => { const f = (U.form ?? (inst.formulier || '')).trim(); if (f && !/^https:\/\/\S+$/.test(f)) return set({ tekstMeld: 'De link moet met https:// beginnen.' }); doe(() => X.bewaarInst({ titel: (U.welkom ?? (inst.titel || '')).trim(), formulier: f }), () => set({ welkom: undefined, form: undefined, tekstMeld: 'Bewaard. Leden zien het meteen.' })); },
+    ...zeshoeken(inst),
     blokken: BLOKKEN.map(([b, t]) => ({ naam: t, ...schakel(X.toont(b)), kies: () => doe(() => X.bewaarInst({ blokkenUit: wissel(inst.blokkenUit || [], b) })) })), zichtbaar: BLOKKEN.filter(([b]) => X.toont(b)).map((b) => b[1]),
     kijkerNamen: kijker.length ? kijker.map(X.spelnaam).join(', ') : 'nog geen', meer: lijst.length - 25,
     lijst: lijst.slice(0, 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.bewaarSpellen(D.spellen.filter((x) => x.id !== g.id)))), x = kijker.includes(g.id); return { naam: g.naam, info: g.info, kijk: x, kijker: () => (x || kijker.length < 3) && doe(() => X.bewaarInst({ kijker: wissel(kijker, g.id) })), weg: z.tik, wegL: z.tekst }; }),

@@ -109,19 +109,22 @@ export const AppV = ($) => <>
 <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
 <section style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <label for="welkom" style="font-weight: 600">Titel op de startpagina</label><input id="welkom" value={$.welkom} onInput={$.welkomW} style="min-height: 48px; width: 100%; padding: 0 14px; border: 2px solid #6f929d; border-radius: 12px; margin-top: -6px" />
-<label for="form" style="font-weight: 600">Link naar het inschrijfformulier</label><input id="form" type="url" value={$.form} onInput={$.formW} placeholder="https://" style="min-height: 48px; width: 100%; padding: 0 14px; border: 2px solid #6f929d; border-radius: 12px; margin-top: -6px" />
-<h2 style="font-size: 27px">Zeshoeken op de startpagina</h2>
-<p>De datum en het uur komen vanzelf uit de agenda. <button type="button" onClick={$.naarAgenda} style="border: 0; background: none; padding: 0; text-decoration: underline; color: #1e7090; font-weight: 600">Wijzig ze in de agenda</button></p>
-{[['Zeshoek met het uur', 0], ['Zeshoek met de inkom', 3]].map(([kop, n]) => <fieldset style="border: 0; padding: 0; margin: 0"><legend style="font-weight: 600; padding: 0; margin-bottom: 6px">{kop}</legend><div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px">{['Boven', 'Midden', 'Onder'].map((w, i) => { const z = $.zes[n + i]; return <label class="lab">{w}<input class="veld" maxlength={i === 1 ? 10 : 12} value={z.waarde} onInput={z.wijzig} placeholder={z.k === 'uurMidden' ? 'vanzelf' : ''} aria-label={`${kop}: ${w.toLowerCase()}`} /></label>; })}</div></fieldset>)}
-<p style="color: #5b4a40">Laat "Midden" bij het uur leeg om het beginuur uit de agenda te tonen. Laat het bij de inkom leeg om die zeshoek te verbergen.</p>
+<label for="form" style="font-weight: 600">Inschrijflink voor de spellenmarathon</label><input id="form" type="url" value={$.form} onInput={$.formW} placeholder="https://" style="min-height: 48px; width: 100%; padding: 0 14px; border: 2px solid #6f929d; border-radius: 12px; margin-top: -6px" />
+<p style="color: #5b4a40">Leden zien deze link enkel bij de marathon, als knop "Schrijf je in".</p>
 <button type="button" class="vol" onClick={$.bewaarTekst}>Bewaar teksten</button>
 <p role="status">{$.tekstMeld}</p>
+<h2 style="font-size: 28px; margin-top: 8px">Zeshoeken op de startpagina</h2>
+<p>Vink aan wat leden zien. Wat je uitvinkt, wordt een willekeurig spel. Datum en uur volgen de agenda. <button type="button" onClick={$.naarAgenda} style="border: 0; background: none; padding: 0; text-decoration: underline; color: #1e7090; font-weight: 600">Wijzig ze in de agenda</button></p>
+{$.zes.map((z) => <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600"><input type="checkbox" checked={z.aan} onChange={z.kies} style="width: 24px; height: 24px; accent-color: #1e7090" />{z.naam}</label>)}
+{$.zesTekst && <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">{$.zesVelden.map((v) => <label class="lab">{v.n[0].toUpperCase() + v.n.slice(1)}<input class="veld" maxlength="12" value={v.waarde} onInput={v.wijzig} aria-label={`Eigen tekst: ${v.n}`} /></label>)}</div>}
+<button type="button" class="vol" onClick={$.zesBewaar}>Bewaar zeshoeken</button>
+<p role="status">{$.zesMeld}</p>
 <h2 style="font-size: 28px; margin-top: 8px">Onderdelen</h2>
 {$.blokken.map((b) => <><button type="button" role="switch" onClick={b.kies} aria-checked={b.aan} style="min-height: 52px; border: 0; border-bottom: 1px solid #d8e3e6; background: none; display: flex; justify-content: space-between; align-items: center; padding: 0; text-align: left"><strong>{b.naam}</strong><span aria-hidden="true" style={`width: 52px; height: 30px; border-radius: 15px; box-sizing: border-box; padding: 3px; display: flex; justify-content: ${b.kant}; background: ${b.bg}`}><span style="width: 24px; height: 24px; border-radius: 12px; background: #ffffff"></span></span></button></>)}
 </section>
 <section style="flex: 1 1 280px; min-width: 0; max-width: 380px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="font-size: 28px">Zo ziet een lid het</h2>
-<div aria-label="Voorbeeld van de zeshoeken" style="position: relative; width: 250px; height: 250px; overflow: hidden; border-radius: 14px; background: #cbb7a3"><div style="position: absolute; left: -70px; top: -58px"><ZesMidden m={$.midden} /></div></div>
+<div aria-label="Voorbeeld van de zeshoeken" style="position: relative; width: 250px; height: 250px; overflow: hidden; border-radius: 14px; background: #cbb7a3"><div style="position: absolute; left: -70px; top: -58px"><ZesMidden m={$.midden} beelden={$.middenBeeld} /></div></div>
 <div style="border: 8px solid #2e1c12; border-radius: 32px; overflow: hidden; min-height: 460px"><div style="background: var(--k); color: #ffffff; padding: 22px 18px"><p>De Ronde Tafel</p><p style="font-size: 34px; line-height: 1.05; font-family: 'Londrina Solid', Impact, sans-serif; text-transform: uppercase; overflow-wrap: anywhere">{$.welkom}</p></div><div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">{$.zichtbaar.map((z) => <><div style="padding: 13px 14px; border-radius: 12px; background: #e2eff3; font-weight: 600">{z}</div></>)}</div></div>
 </section>
 </div>

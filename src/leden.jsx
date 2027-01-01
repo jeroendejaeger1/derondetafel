@@ -11,6 +11,11 @@ import * as B from './schermen/bestuur-beeld.jsx';
 const k = 'var(--k)', INKT = '#2e1c12';
 const aan = (v) => ({ aan: v, bg: v ? k : '#ffffff', fg: v ? '#ffffff' : INKT });
 const PLEK = [[73, 0], [73, 248], [181, 310], [181, -62], [289, 124], [-35, 62], [289, 0], [289, 248], [-35, 186], [-35, -62], [-35, 310]];
+// Bij elke opening van de app komen er andere spelbeelden in de zeshoeken, zonder dubbels op één scherm.
+// Ook een app die op de gsm op de achtergrond stond, schudt opnieuw; dat gebeurt terwijl niemand kijkt.
+let lot = {};
+const schud = (l) => l.map((g) => [lot[g.id] ??= Math.random(), g]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { lot = {}; set({}); } });
 const FILTER = { Alles: () => true, 'Met 2': (g) => g.min <= 2 && g.max >= 2, 'Met 5 of meer': (g) => g.max >= 5, 'Tot 45 min': (g) => g.lang <= 45 };
 export const ga = (tab, o = {}) => { set({ tab, zeker: '', ...o }); const m = document.querySelector('main'); if (m) m.scrollTop = 0; };
 const jaar = () => H.clubdag().slice(0, 4);
@@ -27,6 +32,7 @@ const zoekLijst = (q) => X.aanbod().filter((g) => H.bevat(g.naam, q || ''));
 function leden() {
   const { D } = X, u = X.ikId(), v = X.volgende(), m = X.marathon(), inst = D.inst || {};
   const lijst0 = X.aanbod(), metBeeld = lijst0.filter((g) => g.beeld), vr = X.vriendIds(), kom = D.komst;
+  const geschud = schud(metBeeld), spelbeeldNr = (i) => (geschud.length ? geschud[i % geschud.length].beeld : beeld('hout'));
   const kijkIds = (inst.kijker || []).filter((id) => lijst0.some((g) => g.id === id));
   const topIds = [...new Set(Object.values(D.top5).flat())].filter((id) => lijst0.some((g) => g.id === id));
   const vriendWens = Object.values(D.vriendKomst).map((x) => x.spel).filter(Boolean);
@@ -51,8 +57,8 @@ function leden() {
   const accWeg = zeker('account', 'Verwijder mijn account', () => { if (!X.magNuWeg()) return set({ profielMeld: 'Log voor de zekerheid eerst uit en weer in. Verwijder daarna je account binnen de vier minuten.' }); doe(X.verwijderAccount); });
   return {
     titel: v ? inst.titel || 'Volgende spelavond' : 'De Ronde Tafel', ondertitel: v ? `${H.hoofd(H.datumLang(v.datum))}, ${kom ? 'tot dan!' : 'kom je ook?'}` : 'De volgende spelavond volgt snel.',
-    zeshoeken: PLEK.map(([x, y], i) => ({ x, y, src: metBeeld.length ? metBeeld[(i * 7 + 2) % metBeeld.length].beeld : beeld('hout') })),
-    midden: H.zesTekst(inst, v),
+    zeshoeken: PLEK.map(([x, y], i) => ({ x, y, src: spelbeeldNr(i + 3) })),
+    midden: H.zesToon(H.zesInst(inst), v), middenBeeld: [0, 1, 2].map(spelbeeldNr),
     kanKomen: !!v && X.toont('aankondiging'), kom: !!kom, komLabel: kom ? 'Je komt. Tik om te annuleren' : 'Ik kom', komToggle: () => { set({ wv: false, wz: '' }); doe(() => (kom ? X.komNiet() : X.kom())); },
     heeftKomst: !!v && ((!!kom && voorkeur) || kv.length > 0),
     wensVraag: voorkeur && !!kom && !kom.keuze && !U.wv, wensJa: () => set({ wv: true }), wensNee: () => doe(() => X.kom('geen')), wensKies: voorkeur && !!kom && U.wv && !kom.keuze, wz: U.wz || '', wzW: veld('wz'),
