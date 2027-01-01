@@ -102,6 +102,13 @@ export const bewaarInst = (o) => setDoc(R('club', 'instellingen'), o, { merge: t
 const kaal = ({ id, naam, min, max, kort, lang, w, uit }) => ({ id, naam, min, max, kort, lang, w, uit });
 export const bewaarSpellen = (l) => setDoc(R('club', 'spellen'), { lijst: l.map(kaal) });
 
+// Uitsnede van een spelbeeld in de zeshoek: x en y in procent, z is de zoom. Staat los van de spellenlijst,
+// zodat ze blijft bestaan als die vanuit BoardGameGeek wordt bijgewerkt. Het beeld zelf verandert nooit.
+export const GEEN_SNIT = { x: 50, y: 50, z: 1 };
+export const snit = (id) => ({ ...GEEN_SNIT, ...((D.inst && D.inst.snit) || {})[id] });
+export const snitVan = (src) => { const g = D.spellen.find((s) => s.beeld === src); return g ? snit(g.id) : GEEN_SNIT; };
+export const zetSnit = (id, s) => bewaarInst({ snit: { [id]: s ? { x: s.x, y: s.y, z: s.z } : deleteField() } });
+
 // ---------- afgeleide gegevens ----------
 export const SPEL = (id) => D.spellen.find((g) => g.id === id);
 export const spelnaam = (id) => (SPEL(id) || {}).naam || 'Een spel dat niet meer in onze lijst staat';

@@ -23,6 +23,17 @@ function zeshoeken(inst) {
     zesMeld: U.zesMeld
   };
 }
+// Uitsnede van het beeld van een spel. Leden zien ze pas na het bewaren.
+function uitsnede(lijst) {
+  const met = lijst.filter((g) => g.beeld), i = met.findIndex((g) => g.id === U.snitId), g = met[i], volgend = met[(i + 1) % met.length];
+  const open = (id) => { set({ snitId: id, snit: undefined, snitMeld: '' }); if (id) scrollTo(0, 0); };
+  if (!g) return { open };
+  const nu = U.snit || X.snit(g.id), zelfde = (a, b) => ['x', 'y', 'z'].every((k) => a[k] === b[k]), gewijzigd = !zelfde(nu, X.snit(g.id));
+  const bewaar = (na) => doe(() => (gewijzigd ? X.zetSnit(g.id, zelfde(nu, X.GEEN_SNIT) ? null : nu) : Promise.resolve()), na);
+  return { open, g: { naam: g.naam, beeld: g.beeld, snit: nu, wijzig: (snit) => set({ snit, snitMeld: '' }), gewijzigd, plaats: `${i + 1} van ${met.length}`, volgend: volgend.naam,
+    bewaar: () => bewaar(() => set({ snit: undefined, snitMeld: 'Bewaard. Leden zien het meteen.' })), verder: () => bewaar(() => open(volgend.id)),
+    midden: zelfde(nu, X.GEEN_SNIT) ? null : () => set({ snit: { ...X.GEEN_SNIT }, snitMeld: '' }), sluit: () => open(''), meld: U.snitMeld } };
+}
 const RECHTEN = [['tafel', 'Noteren wat op tafel ligt'], ['komst', 'Zien wie komt'], ['berichten', 'Berichten sturen'], ['agenda', 'Activiteiten toevoegen'], ['tweedehands', '2dehands beheren'], ['top5', 'Top 5 kiezen'], ['populariteit', 'Populariteit bekijken']];
 const BLOKKEN = [['aankondiging', 'Knop "Ik kom"'], ['voorkeur', 'Voorkeur voor een spel'], ['kijker', 'Spellen in de kijker'], ['marathon', 'Spellenmarathon'], ['loggen', 'Partijen loggen'], ['top5', 'Top 5 van het bestuur'], ['tweedehands', '2dehands'], ['leaderboard', 'Leaderboard']];
 const NAV = [['editie', 'Spelavond', 'dobbelsteen', V.EditieV], ['pop', 'Populariteit', 'trofee', V.PopV], ['spellen', 'Spellen', 'kaarten', V.SpellenV], ['agenda', 'Agenda en affiches', 'kalender', V.AgendaV], ['bericht', 'Berichten', 'tekstballon', V.BerichtV], ['tweede', '2dehands', 'prijskaart', V.TweedeV], ['best', 'Bestuur', 'schild', V.BestV], ['leden', 'Leden', 'pionnen', V.LedenV], ['app', 'App aanpassen', 'kist', V.AppV]];
@@ -48,7 +59,8 @@ function gegevens() {
   const perLid = {}; (D.allePartijen || []).forEach((p) => p.spelers.forEach((u) => { perLid[u] = (perLid[u] || 0) + 1; }));
   const bewerk = D.agenda.find((a) => a.id === U.bewerkId);
   const gevonden = zk(U.zoek).sort((a, b) => (n(b.id) > 0) - (n(a.id) > 0) || P(b.id).k - P(a.id).k || naam(a, b));
-  const lijst = zk(U.zoek).sort((a, b) => kijker.includes(b.id) - kijker.includes(a.id) || naam(a, b));
+  const snit = uitsnede([...X.aanbod()].sort(naam));
+  const lijst = zk(U.zoek).filter((g) => !U.enkelBeeld || g.beeld).sort((a, b) => kijker.includes(b.id) - kijker.includes(a.id) || naam(a, b));
   const oud = () => Object.fromEntries(D.spellen.map((g) => [g.id, g]));
   return {
     edities: keuze.map((a) => ({ id: a.id, naam: `${a.soort === 'marathon' ? a.titel + ', ' : ''}${H.hoofd(H.datumVol(a.datum))}${a.datum > H.clubdag() ? ', nog niet begonnen' : ''}` })), ed: av ? av.id : '', edWijzig: veld('ed'),
@@ -80,10 +92,10 @@ function gegevens() {
     }),
     welkom: U.welkom ?? (inst.titel || ''), welkomW: veld('welkom'), form: U.form ?? (inst.formulier || ''), formW: veld('form'), naarAgenda: () => set({ tab: 'agenda' }), tekstMeld: U.tekstMeld,
     bewaarTekst: () => { const f = (U.form ?? (inst.formulier || '')).trim(); if (f && !/^https:\/\/\S+$/.test(f)) return set({ tekstMeld: 'De link moet met https:// beginnen.' }); doe(() => X.bewaarInst({ titel: (U.welkom ?? (inst.titel || '')).trim(), formulier: f }), () => set({ welkom: undefined, form: undefined, tekstMeld: 'Bewaard. Leden zien het meteen.' })); },
-    ...zeshoeken(inst),
+    ...zeshoeken(inst), snit: snit.g, enkelBeeld: !!U.enkelBeeld, enkelBeeldW: () => set({ enkelBeeld: !U.enkelBeeld }),
     blokken: BLOKKEN.map(([b, t]) => ({ naam: t, ...schakel(X.toont(b)), kies: () => doe(() => X.bewaarInst({ blokkenUit: wissel(inst.blokkenUit || [], b) })) })), zichtbaar: BLOKKEN.filter(([b]) => X.toont(b)).map((b) => b[1]),
     kijkerNamen: kijker.length ? kijker.map(X.spelnaam).join(', ') : 'nog geen', meer: lijst.length - 25,
-    lijst: lijst.slice(0, 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.bewaarSpellen(D.spellen.filter((x) => x.id !== g.id)))), x = kijker.includes(g.id); return { naam: g.naam, info: g.info, kijk: x, kijker: () => (x || kijker.length < 3) && doe(() => X.bewaarInst({ kijker: wissel(kijker, g.id) })), weg: z.tik, wegL: z.tekst }; }),
+    lijst: lijst.slice(0, 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.bewaarSpellen(D.spellen.filter((x) => x.id !== g.id)))), x = kijker.includes(g.id); return { naam: g.naam, info: g.info, beeld: g.beeld, pas: () => snit.open(g.id), kijk: x, kijker: () => (x || kijker.length < 3) && doe(() => X.bewaarInst({ kijker: wissel(kijker, g.id) })), weg: z.tik, wegL: z.tekst }; }),
     kiesCsv: async (e) => { const f = await lees(e); if (!f) return; try { const l = H.leesCollectie(await f.text()), o = oud(), ids = new Set(l.map((g) => g.id)), nw = l.filter((g) => !o[g.id]), weg = D.spellen.filter((g) => !ids.has(g.id)); set({ csvMeld: '', csv: { l, tekst: `${l.length} spellen in het bestand, ${nw.length} nieuw en ${weg.length} verdwenen.`, nieuw: nw.map((g) => g.naam).join(', '), weg: weg.map((g) => g.naam).join(', ') } }); } catch { set({ csv: null, csvMeld: 'Dit lijkt geen collectiebestand van BoardGameGeek.' }); } },
     csv: U.csv, csvNee: () => set({ csv: null }), csvJa: () => doe(() => X.bewaarSpellen(U.csv.l), () => set({ csv: null, csvMeld: 'De spellenlijst is bijgewerkt.' })), csvMeld: U.csvMeld,
     gn: U.gn || '', gnW: veld('gn'), gmin: U.gmin || '', gminW: veld('gmin'), gmax: U.gmax || '', gmaxW: veld('gmax'), gtijd: U.gtijd || '', gtijdW: veld('gtijd'),

@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { beeld, verklein } from './beeld.js';
 import * as X from './data.js';
 import { doe } from './ui.js';
@@ -10,10 +10,37 @@ export const Gezicht = ({ wie }) => wie.foto
 export const gezicht = (uid) => ({ pion: X.lidVan(uid).pion, foto: X.fotoVan(uid) });
 
 const LEEG = { soort: 'spelavond', titel: 'Spelavond', datum: '', van: '20:00', tot: '', plaats: '', tekst: '', affiche: 0 };
+// Spelbeeld in een zeshoek, met de uitsnede die in het beheer gekozen is.
+const snitStijl = ({ x, y, z }) => `width: 100%; height: 100%; object-fit: cover; display: block; object-position: ${x}% ${y}%; transform-origin: ${x}% ${y}%; transform: scale(${z})`;
+export const SpelImg = ({ src, snit = X.snitVan(src) }) => <img src={src} alt="" draggable={false} style={snitStijl(snit)} />;
+// Slepen verschuift het beeld, scrollen of de schuifbalk zoomt. De zeshoek blijft altijd gevuld.
+const perk = (v, a, b) => Math.min(b, Math.max(a, v));
+export const ZOOM = 4;
+export function Uitsnede({ src, snit, wijzig, naam }) {
+  const vak = useRef(null), vorig = useRef(null);
+  const schuif = (dx, dy) => {
+    const img = vak.current.querySelector('img'), W = vak.current.clientWidth, H = vak.current.clientHeight;
+    if (!img.naturalWidth) return;
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * snit.z, ruim = [img.naturalWidth * s - W, img.naturalHeight * s - H];
+    const nieuw = (v, d, r) => (r < 1 ? v : Math.round(perk(v - (d * 100) / r, 0, 100) * 10) / 10);
+    wijzig({ ...snit, x: nieuw(snit.x, dx, ruim[0]), y: nieuw(snit.y, dy, ruim[1]) });
+  };
+  const zoom = (z) => wijzig({ ...snit, z: Math.round(perk(z, 1, ZOOM) * 100) / 100 });
+  const PIJL = { ArrowLeft: [12, 0], ArrowRight: [-12, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] };
+  return <div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+    <div ref={vak} class="hex sleep" tabindex="0" role="group" aria-label={`Uitsnede van ${naam}. Verschuif met de pijltjestoetsen.`} style="width: 340px; max-width: 100%; aspect-ratio: 136 / 118; background: #e2eff3"
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); vorig.current = [e.clientX, e.clientY]; }}
+      onPointerMove={(e) => { if (!vorig.current) return; const [x, y] = vorig.current; vorig.current = [e.clientX, e.clientY]; schuif(e.clientX - x, e.clientY - y); }}
+      onPointerUp={() => { vorig.current = null; }} onPointerCancel={() => { vorig.current = null; }}
+      onWheel={(e) => { e.preventDefault(); zoom(snit.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }}
+      onKeyDown={(e) => { if (PIJL[e.key]) { e.preventDefault(); schuif(...PIJL[e.key]); } }}><SpelImg src={src} snit={snit} /></div>
+    <label class="lab" style="width: 340px; max-width: 100%">Zoom<input type="range" min="1" max={ZOOM} step="0.01" value={snit.z} onInput={(e) => zoom(+e.target.value)} style="width: 100%; min-height: 32px; accent-color: #1e7090" /></label>
+  </div>;
+}
 const maat = (t, groot) => (t.length > 9 ? 20 : t.length > 7 ? 23 : t.length > 5 ? 29 : t.length > 3 ? 40 : groot);
 export const ZesMidden = ({ m, beelden }) => m.map((z, i) => {
   const plek = `position: absolute; left: ${i ? 181 : 73}px; top: ${[124, 62, 186][i]}px; width: 136px; height: 118px`, licht = i ? '#2e1c12' : '#ffffff';
-  if (!z) return <div class="hex" style={plek}><img src={beelden[i]} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" /></div>;
+  if (!z) return <div class="hex" style={plek}><SpelImg src={beelden[i]} /></div>;
   const klein = i ? 19 : z.onder.length > 8 ? 21 : 25;
   return <div class="hex tekst" style={`${plek}; background: ${i ? '#ffffff' : '#c0305a'}`}>{z.boven && <span style={`font-size: 19px; color: ${licht}`}>{z.boven}</span>}{z.midden && <span style={`font-size: ${maat(z.midden, i ? 42 : 56)}px; color: ${i ? '#1e7090' : '#ffffff'}`}>{z.midden}</span>}{z.onder && <span style={`font-size: ${klein}px; color: ${licht}`}>{z.onder}</span>}</div>;
 });
