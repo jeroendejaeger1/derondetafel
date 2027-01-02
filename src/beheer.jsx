@@ -6,7 +6,7 @@ import { beeld, verklein } from './beeld.js';
 import { gezicht } from './delen.jsx';
 import { gevraagd, prijsW, stuur } from './leden.jsx';
 import { LIJST, VERKOOP, AGENDA } from './start.js';
-import { verschil } from './spelbeheer.jsx';
+import { verschil, inKijker } from './spelbeheer.jsx';
 import * as H from './hulp.js';
 import * as V from './schermen/beheer-beeld.jsx';
 
@@ -71,7 +71,8 @@ function gegevens() {
     jaar, jaren, jaarW: veld('bjaar'), perAvond, perKeer: !perAvond, perAvondBg: knop(perAvond).bg, perAvondFg: knop(perAvond).fg, perKeerBg: knop(!perAvond).bg, perKeerFg: knop(!perAvond).fg, opAvond: () => set({ maat: 'avond' }), opKeer: () => set({ maat: 'keer' }),
     meest, minst: !meest, meestBg: knop(meest).bg, meestFg: knop(meest).fg, minstBg: knop(!meest).bg, minstFg: knop(!meest).fg, popMeest: () => set({ meest: true }), popMinst: () => set({ meest: false }),
     popTitel: top && P(top.id).k ? top.naam + ' komt het vaakst op tafel' : 'Populariteit',
-    pop: alles.slice().sort(rang(meest ? 1 : -1)).slice(0, 12).map((g) => ({ naam: g.naam, tekst: `${H.aantalAvond(P(g.id).a)}, ${P(g.id).k} keer${score(g.id)}`, pct: Math.max(1, Math.round(M(g)[0] / max * 60)) + '%', bg: top && g.id === top.id && P(g.id).k ? '#c0305a' : k, weinig: Object.keys(pop).length > 0 && P(g.id).k <= 2, label: D.tweede[g.id] ? 'Op 2dehands' : 'Naar 2dehands', verkoop: () => (D.tweede[g.id] ? set({ tab: 'tweede' }) : doe(() => X.teKoop(g.id))) })),
+    kijkNu: inKijker(), popMeer: U.popAlles ? 0 : alles.length - 12, popToon: () => set({ popAlles: true }),
+    pop: alles.slice().sort(rang(meest ? 1 : -1)).slice(0, U.popAlles ? undefined : 12).map((g) => ({ id: g.id, naam: g.naam, kijk: inKijker().knop(g), tekst: `${H.aantalAvond(P(g.id).a)}, ${P(g.id).k} keer${score(g.id)}`, pct: Math.max(1, Math.round(M(g)[0] / max * 60)) + '%', bg: top && g.id === top.id && P(g.id).k ? '#c0305a' : k, weinig: Object.keys(pop).length > 0 && P(g.id).k <= 2, label: D.tweede[g.id] ? 'Op 2dehands' : 'Naar 2dehands', verkoop: () => (D.tweede[g.id] ? set({ tab: 'tweede' }) : doe(() => X.teKoop(g.id))) })),
     bewerk, bewerkId: U.bewerkId || 'nieuw', bewerkKlaar: () => set({ bewerkId: '' }),
     agenda: X.komend().map((a) => { const z = zeker('a' + a.id, 'Verwijder', () => doe(() => X.wisActiviteit(a))); return { titel: a.titel, datum: [H.hoofd(H.datumVol(a.datum)), H.uren(a), a.affiche ? 'met affiche' : ''].filter(Boolean).join(', '), wis: z.tik, wisL: z.tekst, wijzig: () => { set({ bewerkId: a.id }); scrollTo(0, 0); } }; }),
     flyer: inst.flyer ? X.afficheVan('flyer', inst.flyer) : '', flyerMeld: U.flyerMeld, wisFlyer: () => doe(X.wisFlyer),

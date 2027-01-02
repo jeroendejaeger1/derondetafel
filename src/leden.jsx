@@ -7,7 +7,7 @@ import { gezicht, Installeren, isApp } from './delen.jsx';
 import * as H from './hulp.js';
 import * as L from './schermen/leden-beeld.jsx';
 import * as B from './schermen/bestuur-beeld.jsx';
-import { spelbeheer, SPELTAAK, SPVIEW } from './spelbeheer.jsx';
+import { spelbeheer, inKijker, SPELTAAK, SPVIEW } from './spelbeheer.jsx';
 import { uitleg, UITTAAK, UitlegV, wieLegtUit } from './uitleg.jsx';
 
 const k = 'var(--k)', INKT = '#2e1c12';
@@ -138,7 +138,8 @@ function bestuur() {
     bTopKeuze: zoekLijst(U.btz).filter(FILTER[U.tfilter || 'Alles']).map((g) => { const n = top.indexOf(g.id) + 1; return { ...g, gekozen: n > 0, vol: !n && top.length >= 5, label: n ? 'Nummer ' + n : 'Kies', kies: () => doe(() => X.wisselTop5(g.id)) }; }),
     meest, minst: !meest, meestBg: meest ? '#ffffff' : 'transparent', minstBg: meest ? 'transparent' : '#ffffff', popMeest: () => set({ meest: true }), popMinst: () => set({ meest: false }),
     perAvond: opAvond, perKeer: !opAvond, avBg: opAvond ? '#ffffff' : 'transparent', keBg: opAvond ? 'transparent' : '#ffffff', opAvond: () => set({ maat: 'avond' }), opKeer: () => set({ maat: 'keer' }),
-    bPop: X.aanbod().slice().sort((a, b) => (meest ? 1 : -1) * (M(b)[0] - M(a)[0] || M(b)[1] - M(a)[1]) || naam(a, b)).slice(0, 15).map((g) => ({ naam: g.naam, tekst: `${H.aantalAvond(P(g.id).a)}, ${P(g.id).k} keer`, pct: Math.round(M(g)[0] / max * 100) + '%' }))
+    kijk: inKijker(), popMeer: U.popAlles ? 0 : X.aanbod().length - 15, popToon: () => set({ popAlles: true }),
+    bPop: X.aanbod().slice().sort((a, b) => (meest ? 1 : -1) * (M(b)[0] - M(a)[0] || M(b)[1] - M(a)[1]) || naam(a, b)).slice(0, U.popAlles ? undefined : 15).map((g) => ({ id: g.id, naam: g.naam, kijk: inKijker().knop(g), tekst: `${H.aantalAvond(P(g.id).a)}, ${P(g.id).k} keer`, pct: Math.round(M(g)[0] / max * 100) + '%' }))
   };
 }
 export const gevraagd = (tl) => Object.keys(tl).sort((a, b) => tl[b].length - tl[a].length || X.spelnaam(a).localeCompare(X.spelnaam(b))).map((g) => ({ naam: X.spelnaam(g), wie: tl[g].map(X.naamVan).join(', '), legt: wieLegtUit(g), n: tl[g].length }));

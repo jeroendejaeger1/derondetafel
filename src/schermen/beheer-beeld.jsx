@@ -1,5 +1,5 @@
 import { beeld } from '../beeld.js';
-import { Verschil } from '../spelbeheer.jsx';
+import { Verschil, KijkNu, KijkKnop } from '../spelbeheer.jsx';
 import { ZesMidden, SpelImg, SpelVak, Uitsnede, Gezicht, ActiviteitVorm } from '../delen.jsx';
 
 export const EditieV = ($) => <>
@@ -26,7 +26,7 @@ export const EditieV = ($) => <>
 </>;
 
 export const PopV = ($) => <>
-<div><h1 style="font-size: 50px">{$.popTitel}</h1><p style="margin-top: 6px">In {$.jaar}: op hoeveel avonden en hoe vaak een spel op tafel lag, en de gemiddelde score die leden gaven. Je ziet er 12 van de {$.totaal}.</p></div>
+<div><h1 style="font-size: 50px">{$.popTitel}</h1><p style="margin-top: 6px">In {$.jaar}: op hoeveel avonden en hoe vaak een spel op tafel lag, en de gemiddelde score die leden gaven.</p></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button type="button" onClick={$.opAvond} aria-pressed={$.perAvond} style={`min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid var(--k); background: ${$.perAvondBg}; color: ${$.perAvondFg}; font-weight: 600`}>Per avond</button>
 <button type="button" onClick={$.opKeer} aria-pressed={$.perKeer} style={`min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid var(--k); background: ${$.perKeerBg}; color: ${$.perKeerFg}; font-weight: 600`}>Per keer op tafel</button>
@@ -35,7 +35,9 @@ export const PopV = ($) => <>
 <button type="button" onClick={$.popMinst} aria-pressed={$.minst} style={`min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid var(--k); background: ${$.minstBg}; color: ${$.minstFg}; font-weight: 600`}>Minst gespeeld eerst</button>
 </div>
 <section style="display: flex; flex-direction: column; gap: 8px">
-{$.pop.map((p) => <><div style="display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) 132px; gap: 12px; align-items: center; min-height: 44px"><strong>{p.naam}</strong><div style="display: flex; align-items: center; gap: 10px"><div style={`height: 32px; border-radius: 8px; width: ${p.pct}; background: ${p.bg}`}></div><span style="white-space: nowrap">{p.tekst}</span></div><span>{p.weinig && <><button type="button" onClick={p.verkoop} style="min-height: 44px; width: 100%; border: 2px solid var(--k); border-radius: 10px; background: #ffffff; font-weight: 600; font-size: 15px; padding: 0 4px; white-space: nowrap">{p.label}</button></>}</span></div></>)}
+<KijkNu k={$.kijkNu} />
+{$.pop.map((p) => <><div style="display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) 124px 132px; gap: 12px; align-items: center; min-height: 44px"><strong>{p.naam}</strong><div style="display: flex; align-items: center; gap: 10px"><div style={`height: 32px; border-radius: 8px; width: ${p.pct}; background: ${p.bg}`}></div><span style="white-space: nowrap">{p.tekst}</span></div><span><KijkKnop p={p} /></span><span>{p.weinig && <><button type="button" onClick={p.verkoop} style="min-height: 44px; width: 100%; border: 2px solid var(--k); border-radius: 10px; background: #ffffff; font-weight: 600; font-size: 15px; padding: 0 4px; white-space: nowrap">{p.label}</button></>}</span></div></>)}
+{$.popMeer > 0 && <button type="button" class="rand" onClick={$.popToon} style="align-self: flex-start">Toon ook de andere {$.popMeer}</button>}
 </section>
 </>;
 

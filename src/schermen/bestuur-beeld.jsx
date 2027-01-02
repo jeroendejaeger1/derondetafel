@@ -1,5 +1,6 @@
 import { SpelVak, ActiviteitVorm } from '../delen.jsx';
 import { Gezicht } from '../delen.jsx';
+import { KijkNu, KijkKnop } from '../spelbeheer.jsx';
 
 export const BestuurV = ($) => <>
 <section style="padding: 22px 20px; display: flex; flex-direction: column; gap: 14px">
@@ -89,7 +90,9 @@ export const BPopV = ($) => <>
 <p>In {$.jaar}: op hoeveel avonden en hoe vaak een spel op tafel lag.</p>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #e2eff3"><button type="button" onClick={$.opAvond} aria-pressed={$.perAvond} style={`min-height: 44px; border: 0; border-radius: 10px; font-weight: 600; background: ${$.avBg}`}>Avonden</button><button type="button" onClick={$.opKeer} aria-pressed={$.perKeer} style={`min-height: 44px; border: 0; border-radius: 10px; font-weight: 600; background: ${$.keBg}`}>Aantal keer</button></div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #e2eff3"><button type="button" onClick={$.popMeest} aria-pressed={$.meest} style={`min-height: 44px; border: 0; border-radius: 10px; font-weight: 600; background: ${$.meestBg}`}>Meest</button><button type="button" onClick={$.popMinst} aria-pressed={$.minst} style={`min-height: 44px; border: 0; border-radius: 10px; font-weight: 600; background: ${$.minstBg}`}>Minst</button></div>
-{$.bPop.map((p) => <><div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><strong style="line-height: 1.2">{p.naam}</strong><span style="white-space: nowrap">{p.tekst}</span></div><div style="height: 18px; border-radius: 6px; background: #e2eff3"><div style={`height: 18px; border-radius: 6px; width: ${p.pct}; background: var(--k)`}></div></div></div></>)}
+<KijkNu k={$.kijk} />
+{$.bPop.map((p) => <div key={p.id} style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><div style="min-width: 0"><strong style="line-height: 1.2">{p.naam}</strong><p style="color: #5b4a40">{p.tekst}</p></div><KijkKnop p={p} /></div><div style="height: 12px; border-radius: 6px; background: #e2eff3"><div style={`height: 12px; border-radius: 6px; width: ${p.pct}; background: var(--k)`}></div></div></div>)}
+{$.popMeer > 0 && <button type="button" class="rand" onClick={$.popToon}>Toon ook de andere {$.popMeer}</button>}
 </section>
 </>;
 

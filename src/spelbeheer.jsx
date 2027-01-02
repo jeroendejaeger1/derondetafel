@@ -31,6 +31,16 @@ const kiesFoto = async (e) => { const f = e.target.files[0]; e.target.value = ''
 // Eén keer bewaren per tik: een trage verbinding mag geen dubbel spel geven.
 const een = (werk, na) => { if (U.spBezig) return; set({ spBezig: true }); doe(werk, na).finally(() => set({ spBezig: false })); };
 
+// In de kijker kiezen vanuit een andere lijst, zoals Populariteit. Leeg zonder recht op spelbeheer.
+export function inKijker() {
+  const nu = X.kijker(), mag = X.mag('spellen'), wissel = (id) => () => een(() => X.wisselKijker(id), () => {});
+  return { mag, nu: nu.map((id) => ({ id, naam: X.spelnaam(id), weg: wissel(id) })), knop: (g) => (mag ? { aan: nu.includes(g.id), vol: !nu.includes(g.id) && nu.length >= X.MAXKIJK, tik: wissel(g.id) } : null) };
+}
+export const KijkNu = ({ k }) => k.mag && <div class="melding"><p role="status"><strong>{k.nu.length} van {X.MAXKIJK} in de kijker op de startpagina</strong></p>
+  {k.nu.length ? <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">{k.nu.map((g) => <button key={g.id} type="button" class="rand" onClick={g.weg} aria-label={`Haal ${g.naam} uit de kijker`}>{g.naam} <span aria-hidden="true">✕</span></button>)}</div> : <p>Kies hieronder tot drie spellen.</p>}
+  {k.nu.length >= X.MAXKIJK && <p style="margin-top: 8px">Tik een spel aan om het weg te halen. Dan kun je een ander kiezen.</p>}</div>;
+export const KijkKnop = ({ p }) => p.kijk && <button type="button" class={p.kijk.aan ? 'vol' : 'rand'} onClick={p.kijk.tik} disabled={p.kijk.vol} aria-pressed={p.kijk.aan} aria-label={`${p.naam} in de kijker`} style="flex: none; white-space: nowrap">In de kijker</button>;
+
 export function spelbeheer() {
   const { D } = X, alles = X.aanbod(), F = U.spF || 'Alle', g = X.SPEL(U.spId), kg = (g && D.kast[g.id]) || {};
   const kijk = X.kijker(), filters = { Alle: () => true, 'In de kijker': (x) => kijk.includes(x.id), 'Niet compleet': (x) => staat(x.id) === 'onvolledig', Kwijt: (x) => staat(x.id) === 'kwijt', '2dehands': (x) => !!D.tweede[x.id] };
