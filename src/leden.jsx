@@ -3,7 +3,7 @@ import { useEffect } from 'preact/hooks';
 import * as X from './data.js';
 import { U, set, veld, doe, zeker } from './ui.js';
 import { beeld, spelbeeld, verklein } from './beeld.js';
-import { gezicht, Installeren, isApp } from './delen.jsx';
+import { Speld, gezicht, Installeren, isApp } from './delen.jsx';
 import * as H from './hulp.js';
 import * as L from './schermen/leden-beeld.jsx';
 import * as B from './schermen/bestuur-beeld.jsx';
@@ -173,7 +173,8 @@ export function Gsm() {
       <img src={beeld('logo')} alt="De Ronde Tafel" style="height: 84px; width: 57px; object-fit: contain" />
       <div style="display: flex; align-items: center; gap: 10px">
         {best && <span class="kop" style="font-size: 24px; margin-right: 2px">Bestuur</span>}
-        <button type="button" onClick={berichten} style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #ffffff; color: #b02a51; font-weight: 800">{nieuw ? nieuw + (nieuw === 1 ? ' bericht' : ' berichten') : 'Berichten'}</button>
+        {$.plek && <a href={$.plek.route} target="_blank" rel="noopener" aria-label={`Route naar ${$.plek.naam}`} title={`Route naar ${$.plek.naam}`} class="rond"><Speld /></a>}
+        <button type="button" onClick={berichten} aria-label={nieuw ? nieuw + (nieuw === 1 ? ' nieuw bericht' : ' nieuwe berichten') : 'Berichten'} title="Berichten" class="rond"><img src={beeld('icoon-tekstballon-bruin')} alt="" style="width: 26px; height: 24px; object-fit: contain" />{nieuw > 0 && <span class="teller">{nieuw > 9 ? '9+' : nieuw}</span>}</button>
         <button type="button" onClick={() => ga('profiel')} aria-label="Jouw profiel" style="width: 48px; height: 48px; padding: 0; border: 3px solid #ffffff; border-radius: 24px; overflow: hidden; background: #e2eff3">{g.foto ? <img src={g.foto} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" /> : <img src={beeld('pion-' + g.pion)} alt="" style="width: 38px; height: 38px; margin: 2px; object-fit: contain; display: block" />}</button>
       </div>
     </header>

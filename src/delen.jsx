@@ -104,3 +104,6 @@ export function Installeren({ terug }) {
     <ol class="stappen">{STAP.map((s) => <li>{s}</li>)}</ol>
   </section>;
 }
+
+// Speld op de kaart, in dezelfde stijl als de andere symbolen.
+export const Speld = ({ maat = 26, kleur = '#3b2314' }) => <svg width={maat} height={maat} viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path fill={kleur} fill-rule="evenodd" d="M12 1.2c-4.5 0-8 3.5-8 7.9 0 5.6 6.3 11.9 7.4 13.3.3.4.9.4 1.2 0C13.700 21 20 14.700 20 9.100c0-4.400-3.500-7.900-8-7.900Zm0 11.300a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7Z" /></svg>;

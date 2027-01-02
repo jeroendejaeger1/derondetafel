@@ -49,3 +49,5 @@ label.rand input { position: absolute; inset: 0; opacity: 0; font-size: 0; curso
 .stappen { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 14px; }
 .stappen li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; font-size: 17px; }
 .stappen li::before { content: counter(s); width: 44px; height: 38px; display: grid; place-items: center; background: #c0305a; color: #fff; font: 24px 'Londrina Solid', Impact, sans-serif; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.rond { position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #fff; display: grid; place-items: center; flex: none; }
+.teller { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #c0305a; color: #fff; font-size: 13px; font-weight: 800; line-height: 22px; text-align: center; }

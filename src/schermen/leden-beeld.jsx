@@ -1,7 +1,7 @@
 import { beeld } from '../beeld.js';
-import { ZesMidden, SpelImg, SpelVak, PionKeuze, Gezicht } from '../delen.jsx';
+import { Speld, ZesMidden, SpelImg, SpelVak, PionKeuze, Gezicht } from '../delen.jsx';
 
-const ROUTE = 'margin: 0 20px; min-height: 48px; padding: 8px 16px; border: 2px solid var(--k); border-radius: 12px; font-weight: 700; display: grid; place-items: center; text-align: center; text-decoration: none; color: inherit';
+const Route = ({ plek, kleur }) => <a href={plek.route} target="_blank" rel="noopener" aria-label={`Route naar ${plek.naam}`} style={`min-height: 44px; display: inline-flex; align-items: center; gap: 6px; color: ${kleur}; font-weight: 700`}><Speld maat={22} kleur={kleur} />{plek.naam}</a>;
 export const StartV = ($) => <>
 <section style="padding: 0 0 22px; display: flex; flex-direction: column; gap: 14px">
 <div style="padding: 0 20px; display: flex; flex-direction: column"><h1 style="font-size: 40px; color: #2e1c12">{$.titel}</h1><p style="font-family: Caveat, cursive; font-weight: 700; font-size: 24px; line-height: 1.1; color: #2e1c12">{$.ondertitel}</p></div>
@@ -10,7 +10,6 @@ export const StartV = ($) => <>
 <ZesMidden m={$.midden} beelden={$.middenBeeld} />
 </div></div>
 {$.kanKomen && <button type="button" onClick={$.komToggle} aria-pressed={$.kom} style="margin: 0 20px; min-height: 52px; border: 0; border-radius: 12px; background: #1e7090; color: #ffffff; font-weight: 800; font-size: 18px">{$.komLabel}</button>}
-{$.plek && <a class="rand" href={$.plek.route} target="_blank" rel="noopener" style={ROUTE}>Route naar {$.plek.naam}</a>}
 </section>
 {$.heeftKomst && <section style="background: #ffffff; padding: 22px 20px 4px; display: flex; flex-direction: column; gap: 12px">
 {$.wensVraag && <><h2 style="font-size: 26px">Heb je dan interesse in een specifiek spel uit ons aanbod?</h2>
@@ -35,7 +34,7 @@ export const StartV = ($) => <>
 {$.marathon && <section style="margin: 20px; padding: 20px; border-radius: 16px; background: #c0305a; color: #ffffff; display: flex; flex-direction: column; gap: 10px">
 <h2 style="font-size: 34px; color: #ffffff">{$.marathon.titel}</h2>
 <p>{$.marathon.info}</p>
-{$.marathon.plek && <a href={$.marathon.plek.route} target="_blank" rel="noopener" style="min-height: 44px; display: flex; align-items: center; color: #ffffff; font-weight: 700">Route naar {$.marathon.plek.naam}</a>}
+{$.marathon.plek && <Route plek={$.marathon.plek} kleur="#ffffff" />}
 {$.formulier ? <a href={$.formulier} target="_blank" rel="noopener" style="min-height: 48px; border-radius: 12px; background: #ffffff; color: #b02a51; font-weight: 800; display: grid; place-items: center; text-decoration: none">Schrijf je in</a> : <p style="font-weight: 700">Inschrijven kan binnenkort.</p>}
 </section>}
 </>;
@@ -46,7 +45,7 @@ export const AgendaV = ($) => <>
 {$.agenda.map((a) => <>
 <article style="display: flex; gap: 14px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #d8e3e6">
 <div class="hex" style={`width: 85px; height: 74px; flex: none; font-family: 'Londrina Solid', Impact, sans-serif; background: ${a.bg}; color: ${a.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1`}><span style="font-size: 32px; line-height: 0.95">{a.dag}</span><span style="text-transform: uppercase">{a.maand}</span></div>
-<div><h2 style="font-size: 23px">{a.titel}</h2><p style="color: #5b4a40">{a.info}</p>{a.tekst && <p>{a.tekst}</p>}{a.plek && <a href={a.plek.route} target="_blank" rel="noopener" style="min-height: 44px; display: flex; align-items: center; color: #1e7090; font-weight: 700">Route naar {a.plek.naam}</a>}</div>
+<div><h2 style="font-size: 23px">{a.titel}</h2><p style="color: #5b4a40">{a.info}</p>{a.tekst && <p>{a.tekst}</p>}{a.plek && <Route plek={a.plek} kleur="#1e7090" />}</div>
 </article>{a.affiche && <img src={a.affiche} alt={`Affiche van ${a.titel}`} style="width: 100%; border-radius: 12px; display: block" />}
 </>)}
 {!$.agenda.length && <p>Er staan nog geen activiteiten in de agenda.</p>}
