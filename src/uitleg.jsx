@@ -12,9 +12,9 @@ const som = (l) => H.hoofd(l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l
 // Leeg zolang niemand van het bestuur iets aanduidde of de functie uitstaat.
 export const wieLegtUit = (id) => {
   if (!X.mag('uitleg') || !Object.values(X.D.uitleg).some((l) => l.length)) return '';
-  const n = namen(id); return n.length ? 'Uitleg door: ' + som(n) : 'Nog niemand legt dit uit';
+  const n = namen(id); return n.length ? 'Uitleg door: ' + som(n) : 'Nog niemand kan dit uitleggen';
 };
-export const UITTAAK = () => { const n = eigen().length; return ['b-uit', 'uitleg', 'Wie legt wat uit?', n ? `Jij kunt ${n} ${n === 1 ? 'spel' : 'spellen'} uitleggen` : 'Duid jouw spellen aan', 'pionnen']; };
+export const UITTAAK = () => { const n = eigen().length; return ['b-uit', 'uitleg', 'Wie kan wat uitleggen?', n ? `Jij kunt ${n} ${n === 1 ? 'spel' : 'spellen'} uitleggen` : 'Duid jouw spellen aan', 'pionnen']; };
 
 export function uitleg() {
   const { D } = X, alles = X.aanbod(), mijn = new Set(D.uitleg[X.ikId()] || []), stand = U.uitS || 'mijn', F = U.uitF || 'Alle', telt = (id) => X.uitleggers(id).length;
@@ -35,7 +35,7 @@ const vink = (aan) => <span aria-hidden="true" style={`width: 30px; height: 30px
 
 export const UitlegV = ($) => <section style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
   <button type="button" class="rand" onClick={$.terug} style="align-self: flex-start">Terug naar bestuur</button>
-  <h1 style="font-size: 40px">Wie legt wat uit?</h1>
+  <h1 style="font-size: 40px">Wie kan wat uitleggen?</h1>
   {$.oud ? <div class="melding"><strong>Nog één stap in Firebase</strong><p>{$.beheer ? 'Plak de nieuwste regels in Firebase. Daarna werkt dit onderdeel.' : 'De beheerder moet nog iets instellen. Kom later terug.'}</p></div> : <>
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: #e2eff3">{$.standen.map((s) => <button type="button" key={s.naam} onClick={s.kies} aria-pressed={s.aan} style={`min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; font-weight: 700; background: ${s.aan ? '#ffffff' : 'transparent'}`}>{s.naam}</button>)}</div>
     {$.stand === 'mijn' && <p>Tik elk spel aan dat jij kunt uitleggen. Nu: <strong>{$.n} van {$.totaal}</strong>.</p>}
