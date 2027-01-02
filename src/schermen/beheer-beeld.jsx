@@ -122,6 +122,12 @@ export const AppV = ($) => <>
 <p style="color: #5b4a40">Leden zien deze link enkel bij de marathon, als knop "Schrijf je in".</p>
 <button type="button" class="vol" onClick={$.bewaarTekst}>Bewaar teksten</button>
 <p role="status">{$.tekstMeld}</p>
+<h2 style="font-size: 28px; margin-top: 10px">Waar spelen jullie?</h2>
+<p>Leden krijgen hiermee een knop "Route naar ..." bij elke spelavond. Een activiteit met een eigen plaats gebruikt die plaats.</p>
+<label class="lab">Naam van de plek<input class="veld" maxlength="60" value={$.pn} onInput={$.pnW} /></label>
+<label class="lab">Adres<input class="veld" maxlength="120" value={$.pa} onInput={$.paW} placeholder="Straat en nummer, postcode en gemeente" /></label>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center"><button type="button" class="vol" onClick={$.plekOk}>Bewaar plek</button>{$.plekRoute && <a href={$.plekRoute.route} target="_blank" rel="noopener" style="color: #1e7090; font-weight: 700">Test de route</a>}</div>
+<p role="status">{$.plekMeld}</p>
 <h2 style="font-size: 28px; margin-top: 8px">Zeshoeken op de startpagina</h2>
 <p>Vink aan wat leden zien. Wat je uitvinkt, wordt een willekeurig spel. Datum en uur volgen de agenda. <button type="button" onClick={$.naarAgenda} style="border: 0; background: none; padding: 0; text-decoration: underline; color: #1e7090; font-weight: 600">Wijzig ze in de agenda</button></p>
 {$.zes.map((z) => <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600"><input type="checkbox" checked={z.aan} onChange={z.kies} style="width: 24px; height: 24px; accent-color: #1e7090" />{z.naam}</label>)}

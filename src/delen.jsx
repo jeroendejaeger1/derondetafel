@@ -76,7 +76,7 @@ export function ActiviteitVorm({ bewerk, klaar }) {
     <label class="lab">Naam<input class="veld" maxlength="80" value={a.titel} onInput={w('titel')} /></label>
     <label class="lab">Datum<input class="veld" type="date" value={a.datum} onInput={w('datum')} /></label>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><label class="lab">Van<input class="veld" type="time" value={a.van} onInput={w('van')} /></label><label class="lab">Tot<input class="veld" type="time" value={a.tot} onInput={w('tot')} /></label></div>
-    <label class="lab">Plaats<input class="veld" maxlength="80" value={a.plaats} onInput={w('plaats')} /></label>
+    <label class="lab">Plaats of adres{a.soort === 'spelavond' && ' (leeg = jullie vaste plek)'}<input class="veld" maxlength="80" value={a.plaats} onInput={w('plaats')} /></label>
     <label class="lab">Extra uitleg<textarea class="veld" rows="2" maxlength="500" value={a.tekst} onInput={w('tekst')} /></label>
     <label class="lab">Affiche of flyer<input key={ronde} type="file" accept="image/*" onChange={(e) => zetBestand(e.target.files[0] || null)} style="min-height: 44px; max-width: 100%" /></label>
     <button type="button" class="vol groot" disabled={bezig} onClick={zet}>{bezig ? 'Even geduld' : bewerk ? 'Bewaar' : 'Zet in de agenda'}</button>
