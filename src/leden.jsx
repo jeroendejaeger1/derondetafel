@@ -31,8 +31,8 @@ const zoekLijst = (q) => X.aanbod().filter((g) => H.bevat(g.naam, q || ''));
 
 function leden() {
   const { D } = X, u = X.ikId(), v = X.volgende(), m = X.marathon(), inst = D.inst || {};
-  const lijst0 = X.aanbod(), metBeeld = lijst0.filter((g) => g.beeld), vr = X.vriendIds(), kom = D.komst;
-  const geschud = schud(metBeeld), spelbeeldNr = (i) => (geschud.length ? geschud[i % geschud.length].beeld : beeld('hout'));
+  const lijst0 = X.aanbod(), metBeeld = lijst0.filter((g) => X.zesBeeld(g.id)), vr = X.vriendIds(), kom = D.komst;
+  const geschud = schud(metBeeld), spelbeeldNr = (i) => (geschud.length ? X.zesBeeld(geschud[i % geschud.length].id) : beeld('hout'));
   const kijkIds = (inst.kijker || []).filter((id) => lijst0.some((g) => g.id === id));
   const topIds = [...new Set(Object.values(D.top5).flat())].filter((id) => lijst0.some((g) => g.id === id));
   const vriendWens = Object.values(D.vriendKomst).map((x) => x.spel).filter(Boolean);

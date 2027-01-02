@@ -8,7 +8,7 @@ import {
   increment, deleteField, writeBatch, clearIndexedDbPersistence, terminate
 } from 'firebase/firestore';
 import { auth, db } from './firebase.js';
-import { spelbeeld, doosbeeld } from './beeld.js';
+import { spelbeeld, doosbeeld, tekening } from './beeld.js';
 import { clubdag, verrijk } from './hulp.js';
 
 const leeg = () => ({
@@ -124,8 +124,17 @@ export const GEEN_SNIT = { x: 50, y: 50, z: 1 };
 // Een doos krijgt een eigen sleutel: de uitsnede van de oude tekening past daar niet op.
 const snitNr = (id) => (doosbeeld(id) ? 'd' + id : id);
 export const snit = (id) => ({ ...GEEN_SNIT, ...((D.inst && D.inst.snit) || {})[snitNr(id)] });
-export const snitVan = (src) => { const g = D.spellen.find((s) => s.beeld === src); return g ? snit(g.id) : GEEN_SNIT; };
-export const zetSnit = (id, s) => bewaarInst({ snit: { [snitNr(id)]: s ? { x: s.x, y: s.y, z: s.z } : deleteField() } });
+export const snitVan = (src) => {
+  const g = src && D.spellen.find((s) => s.beeld === src || tekening(s.id) === src);
+  return !g ? GEEN_SNIT : g.beeld === src ? snit(g.id) : { ...GEEN_SNIT, ...((D.inst && D.inst.snit) || {})[g.id] };
+};
+// Welk beeld van dit spel mag in de zeshoeken van de startpagina? Een doos pas als ze in het beheer gekozen is.
+// Zolang er niets gekozen is, blijft de oude tekening meedoen.
+const zesKeuze = (id) => ((D.inst && D.inst.zesSpel) || {})[id];
+export const zesGekozen = (id) => zesKeuze(id) === true;
+export const zesBeeld = (id) => (zesKeuze(id) === false ? '' : zesKeuze(id) ? spelbeeld(id) : tekening(id));
+export const zetZes = (id, aan) => bewaarInst({ zesSpel: { [id]: aan } });
+export const bewaarZes = (id, s) => bewaarInst({ zesSpel: { [id]: true }, snit: { [snitNr(id)]: s ? { x: s.x, y: s.y, z: s.z } : deleteField() } });
 
 // ---------- afgeleide gegevens ----------
 export const SPEL = (id) => D.spellen.find((g) => g.id === id);
