@@ -17,10 +17,12 @@ export const zoekNorm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 export const bevat = (tekst, zoek) => zoekNorm(tekst).includes(zoekNorm(zoek));
 export const aantalAvond = (n) => n + (n === 1 ? ' avond' : ' avonden');
 
+// De vaste plek zolang er in het beheer (App aanpassen) niets anders bewaard is.
+export const vastePlek = (inst) => (inst && inst.plek) || { naam: 'Zaal De Priem', adres: 'Priemwegel, 9930 Lievegem' };
 // Waar gaat een activiteit door? Een spelavond zonder plaats is op de vaste plek uit het beheer.
 // De link opent Google Maps (de app als die er is) met de route vanaf waar je bent.
 export function locatie(a, inst) {
-  const vast = (inst && inst.plek) || {}, eigen = (a && a.plaats || '').trim();
+  const vast = vastePlek(inst), eigen = (a && a.plaats || '').trim();
   const isVast = (!eigen && a && a.soort === 'spelavond') || (eigen && vast.naam && zoekNorm(eigen) === zoekNorm(vast.naam));
   const naam = isVast ? vast.naam || vast.adres || eigen : eigen, adres = isVast ? [vast.naam, vast.adres].filter(Boolean).join(', ') : eigen;
   return adres ? { naam, route: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(adres) } : null;

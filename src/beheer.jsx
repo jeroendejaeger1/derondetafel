@@ -98,9 +98,9 @@ function gegevens() {
       return { naam: l.naam, ...gezicht(u), info: `${m || 'mailadres volgt'}, ${perLid[u] || 0} partijen gelogd${l.geblokkeerd ? ', geblokkeerd' : ''}`, ...knop(b || ik), label: ik || bh ? 'Beheer' : b ? 'Bestuur' : 'Lid', vast: ik || bh || !m, kies: () => doe(() => (b ? X.wisBestuur(m) : X.zetBestuur(m))), fotoWeg: !!l.foto && f.tik, fotoWegL: f.tekst, blok: !ik && z.tik, blokL: z.tekst };
     }),
     welkom: U.welkom ?? (inst.titel || ''), welkomW: veld('welkom'), form: U.form ?? (inst.formulier || ''), formW: veld('form'), naarAgenda: () => set({ tab: 'agenda' }), tekstMeld: U.tekstMeld,
-    pn: U.pn ?? ((inst.plek || {}).naam || ''), pnW: veld('pn'), pa: U.pa ?? ((inst.plek || {}).adres || ''), paW: veld('pa'), plekMeld: U.plekMeld,
-    plekRoute: H.locatie({ soort: 'spelavond' }, { plek: { naam: (U.pn ?? ((inst.plek || {}).naam || '')).trim(), adres: (U.pa ?? ((inst.plek || {}).adres || '')).trim() } }),
-    plekOk: () => doe(() => X.bewaarInst({ plek: { naam: (U.pn ?? ((inst.plek || {}).naam || '')).trim(), adres: (U.pa ?? ((inst.plek || {}).adres || '')).trim() } }), () => set({ pn: undefined, pa: undefined, plekMeld: 'Bewaard. Leden zien het meteen.' })),
+    pn: U.pn ?? (H.vastePlek(inst).naam || ''), pnW: veld('pn'), pa: U.pa ?? (H.vastePlek(inst).adres || ''), paW: veld('pa'), plekMeld: U.plekMeld,
+    plekRoute: H.locatie({ soort: 'spelavond' }, { plek: { naam: (U.pn ?? (H.vastePlek(inst).naam || '')).trim(), adres: (U.pa ?? (H.vastePlek(inst).adres || '')).trim() } }),
+    plekOk: () => doe(() => X.bewaarInst({ plek: { naam: (U.pn ?? (H.vastePlek(inst).naam || '')).trim(), adres: (U.pa ?? (H.vastePlek(inst).adres || '')).trim() } }), () => set({ pn: undefined, pa: undefined, plekMeld: 'Bewaard. Leden zien het meteen.' })),
     bewaarTekst: () => { const f = (U.form ?? (inst.formulier || '')).trim(); if (f && !/^https:\/\/\S+$/.test(f)) return set({ tekstMeld: 'De link moet met https:// beginnen.' }); doe(() => X.bewaarInst({ titel: (U.welkom ?? (inst.titel || '')).trim(), formulier: f }), () => set({ welkom: undefined, form: undefined, tekstMeld: 'Bewaard. Leden zien het meteen.' })); },
     ...zeshoeken(inst), snit: snit.g, enkelBeeld: !!U.enkelBeeld, enkelBeeldW: () => set({ enkelBeeld: !U.enkelBeeld }),
     blokken: BLOKKEN.map(([b, t]) => ({ naam: t, ...schakel(X.toont(b)), kies: () => doe(() => X.bewaarInst({ blokkenUit: wissel(inst.blokkenUit || [], b) })) })), zichtbaar: BLOKKEN.filter(([b]) => X.toont(b)).map((b) => b[1]),
