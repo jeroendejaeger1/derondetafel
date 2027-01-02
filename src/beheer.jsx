@@ -6,6 +6,7 @@ import { beeld, verklein } from './beeld.js';
 import { gezicht } from './delen.jsx';
 import { gevraagd, prijsW, stuur } from './leden.jsx';
 import { LIJST, VERKOOP, AGENDA } from './start.js';
+import { verschil } from './spelbeheer.jsx';
 import * as H from './hulp.js';
 import * as V from './schermen/beheer-beeld.jsx';
 
@@ -35,7 +36,7 @@ function uitsnede(lijst) {
     midden: zelfde(nu, X.GEEN_SNIT) ? null : () => set({ snit: { ...X.GEEN_SNIT }, snitMeld: '' }), weg: aan ? () => doe(() => X.zetZes(g.id, false), () => set({ snit: undefined, snitMeld: 'Dit spel komt niet meer in de zeshoeken.' })) : null,
     sluit: () => open(''), meld: U.snitMeld } };
 }
-const RECHTEN = [['tafel', 'Noteren wat op tafel ligt'], ['komst', 'Zien wie komt'], ['berichten', 'Berichten sturen'], ['agenda', 'Activiteiten toevoegen'], ['tweedehands', '2dehands beheren'], ['top5', 'Top 5 kiezen'], ['populariteit', 'Populariteit bekijken']];
+const RECHTEN = [['tafel', 'Noteren wat op tafel ligt'], ['komst', 'Zien wie komt'], ['berichten', 'Berichten sturen'], ['agenda', 'Activiteiten toevoegen'], ['tweedehands', '2dehands beheren'], ['spellen', 'Spelbeheer: lijst en kast bijhouden'], ['uitleg', 'Aanduiden wie welk spel uitlegt'], ['top5', 'Top 5 kiezen'], ['populariteit', 'Populariteit bekijken']];
 const BLOKKEN = [['aankondiging', 'Knop "Ik kom"'], ['voorkeur', 'Voorkeur voor een spel'], ['kijker', 'Spellen in de kijker'], ['marathon', 'Spellenmarathon'], ['loggen', 'Partijen loggen'], ['top5', 'Top 5 van het bestuur'], ['tweedehands', '2dehands'], ['leaderboard', 'Leaderboard']];
 const NAV = [['editie', 'Spelavond', 'dobbelsteen', V.EditieV], ['pop', 'Populariteit', 'trofee', V.PopV], ['spellen', 'Spellen', 'kaarten', V.SpellenV], ['agenda', 'Agenda en affiches', 'kalender', V.AgendaV], ['bericht', 'Berichten', 'tekstballon', V.BerichtV], ['tweede', '2dehands', 'prijskaart', V.TweedeV], ['best', 'Bestuur', 'schild', V.BestV], ['leden', 'Leden', 'pionnen', V.LedenV], ['app', 'App aanpassen', 'kist', V.AppV]];
 const wissel = (lijst, x) => (lijst.includes(x) ? lijst.filter((y) => y !== x) : [...lijst, x]);
@@ -62,7 +63,6 @@ function gegevens() {
   const gevonden = zk(U.zoek).sort((a, b) => (n(b.id) > 0) - (n(a.id) > 0) || P(b.id).k - P(a.id).k || naam(a, b));
   const snit = uitsnede([...X.aanbod()].sort(naam));
   const lijst = zk(U.zoek).filter((g) => !U.enkelBeeld || g.beeld).sort((a, b) => kijker.includes(b.id) - kijker.includes(a.id) || naam(a, b));
-  const oud = () => Object.fromEntries(D.spellen.map((g) => [g.id, g]));
   return {
     edities: keuze.map((a) => ({ id: a.id, naam: `${a.soort === 'marathon' ? a.titel + ', ' : ''}${H.hoofd(H.datumVol(a.datum))}${a.datum > H.clubdag() ? ', nog niet begonnen' : ''}` })), ed: av ? av.id : '', edWijzig: veld('ed'),
     komend: !!av && av.datum >= H.clubdag(), gevraagd: gevraagd(tl), totaal: alles.length, zoek: U.zoek || '', zoekWijzig: veld('zoek'), leeg: !gevonden.length,
@@ -98,11 +98,12 @@ function gegevens() {
     blokken: BLOKKEN.map(([b, t]) => ({ naam: t, ...schakel(X.toont(b)), kies: () => doe(() => X.bewaarInst({ blokkenUit: wissel(inst.blokkenUit || [], b) })) })), zichtbaar: BLOKKEN.filter(([b]) => X.toont(b)).map((b) => b[1]),
     zesAantal: X.aanbod().filter((g) => X.zesBeeld(g.id)).length,
     kijkerNamen: kijker.length ? kijker.map(X.spelnaam).join(', ') : 'nog geen', meer: U.alleSpellen ? 0 : lijst.length - 25, toonAlle: () => set({ alleSpellen: true }),
-    lijst: lijst.slice(0, U.alleSpellen ? undefined : 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.bewaarSpellen(D.spellen.filter((x) => x.id !== g.id)))), x = kijker.includes(g.id); return { id: g.id, naam: g.naam, info: g.info, beeld: g.beeld, doos: g.doos, zes: !!X.zesBeeld(g.id), pas: () => snit.open(g.id), zesKlik: () => (X.zesBeeld(g.id) ? doe(() => X.zetZes(g.id, false)) : snit.open(g.id)), kijk: x, kijker: () => (x || kijker.length < 3) && doe(() => X.bewaarInst({ kijker: wissel(kijker, g.id) })), weg: z.tik, wegL: z.tekst }; }),
-    kiesCsv: async (e) => { const f = await lees(e); if (!f) return; try { const l = H.leesCollectie(await f.text()), o = oud(), ids = new Set(l.map((g) => g.id)), nw = l.filter((g) => !o[g.id]), weg = D.spellen.filter((g) => !ids.has(g.id)); set({ csvMeld: '', csv: { l, tekst: `${l.length} spellen in het bestand, ${nw.length} nieuw en ${weg.length} verdwenen.`, nieuw: nw.map((g) => g.naam).join(', '), weg: weg.map((g) => g.naam).join(', ') } }); } catch { set({ csv: null, csvMeld: 'Dit lijkt geen collectiebestand van BoardGameGeek.' }); } },
-    csv: U.csv, csvNee: () => set({ csv: null }), csvJa: () => doe(() => X.bewaarSpellen(U.csv.l), () => set({ csv: null, csvMeld: 'De spellenlijst is bijgewerkt.' })), csvMeld: U.csvMeld,
+    lijst: lijst.slice(0, U.alleSpellen ? undefined : 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.spelWeg(g.id))), x = kijker.includes(g.id); return { id: g.id, naam: g.naam, info: g.info, beeld: g.beeld, doos: g.doos, zes: !!X.zesBeeld(g.id), pas: () => snit.open(g.id), zesKlik: () => (X.zesBeeld(g.id) ? doe(() => X.zetZes(g.id, false)) : snit.open(g.id)), kijk: x, kijker: () => (x || kijker.length < 3) && doe(() => X.bewaarInst({ kijker: wissel(kijker, g.id) })), weg: z.tik, wegL: z.tekst }; }),
+    kiesCsv: async (e) => { const f = await lees(e); if (!f) return; try { const l = H.leesCollectie(await f.text()), n = H.bggSamen(D.spellen, D.weg, X.bggLijst(), l); set({ csvMeld: '', csv: { l, tekst: `${l.length} spellen in het bestand. ${n.nieuw.length} nieuw, ${n.bij} met nieuwe gegevens.`, nieuw: n.nieuw.map((g) => g.naam).join(', ') } }); } catch { set({ csv: null, csvMeld: 'Dit lijkt geen collectiebestand van BoardGameGeek.' }); } },
+    csv: U.csv, csvNee: () => set({ csv: null }), csvJa: () => doe(() => X.neemBggOver(U.csv.l), () => set({ csv: null, csvMeld: 'De spellenlijst is bijgewerkt.' })), csvMeld: U.csvMeld,
+    verschil: verschil(),
     gn: U.gn || '', gnW: veld('gn'), gmin: U.gmin || '', gminW: veld('gmin'), gmax: U.gmax || '', gmaxW: veld('gmax'), gtijd: U.gtijd || '', gtijdW: veld('gtijd'),
-    spelBij: () => { const t = (U.gn || '').trim(), a = +U.gmin, b = +U.gmax, m = +U.gtijd; if (!t || !(a > 0) || !(b >= a) || !(m > 0)) return set({ csvMeld: 'Vul een naam, het aantal spelers en de speelduur in.' }); doe(() => X.bewaarSpellen(H.sorteer([...D.spellen, { id: 'eigen' + Date.now(), naam: t, min: a, max: b, kort: m, lang: m, w: 2, uit: [] }])), () => set({ gn: '', gmin: '', gmax: '', gtijd: '', csvMeld: t + ' staat in de lijst.' })); }
+    spelBij: () => { const t = (U.gn || '').trim(), a = +U.gmin, b = +U.gmax, m = +U.gtijd; if (!t || !(a > 0) || !(b >= a) || !(m > 0)) return set({ csvMeld: 'Vul een naam, het aantal spelers en de speelduur in.' }); if (X.kentNaam(t)) return set({ csvMeld: t + ' staat al in de lijst.' }); doe(() => X.spelBij({ naam: t, min: a, max: b, kort: m, lang: m }), () => set({ gn: '', gmin: '', gmax: '', gtijd: '', csvMeld: t + ' staat in de lijst.' })); }
   };
 }
 

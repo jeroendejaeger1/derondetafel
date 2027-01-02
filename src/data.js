@@ -5,16 +5,18 @@ import {
 } from 'firebase/auth';
 import {
   doc, collection, onSnapshot, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where, orderBy, limit,
-  increment, deleteField, writeBatch, clearIndexedDbPersistence, terminate
+  increment, deleteField, writeBatch, runTransaction, arrayUnion, arrayRemove, clearIndexedDbPersistence, terminate
 } from 'firebase/firestore';
 import { auth, db } from './firebase.js';
-import { spelbeeld, doosbeeld, tekening } from './beeld.js';
-import { clubdag, verrijk } from './hulp.js';
+import { spelbeeld, doosbeeld, tekening, zetEigenDoos } from './beeld.js';
+import { clubdag, verrijk, sorteer, zoekNorm, bggSamen, bggVerschil } from './hulp.js';
+import { LIJST } from './start.js';
 
 const leeg = () => ({
   gestart: false, user: null, lid: undefined, beheer: false, bestuurslid: false, mailOk: false,
   inst: undefined, spellen: [], agenda: [], berichten: [], tweede: {}, vrienden: [], leden: {}, alleLeden: false, fotos: {}, affiches: {},
-  partijen: [], allePartijen: null, komst: null, vriendKomst: {}, alleKomst: {}, tafels: {}, top5: {}, bestuur: [], beheerders: [], hoofd: false, oudeRegels: false, mails: {}, fout: ''
+  partijen: [], allePartijen: null, komst: null, vriendKomst: {}, alleKomst: {}, tafels: {}, top5: {}, bestuur: [], beheerders: [], hoofd: false, oudeRegels: false, mails: {}, fout: '',
+  weg: [], bgg: null, kast: {}, telling: null, kastOud: false, uitleg: {}, uitlegOud: false
 });
 export let D = leeg();
 let tik = () => {};
@@ -25,9 +27,9 @@ export const meld = (fout) => zet({ fout });
 const R = (...p) => doc(db, ...p), C = (...p) => collection(db, ...p);
 const rij = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
 let subs = {};
-function luister(sleutel, ref, cb, opties = {}) {
+function luister(sleutel, ref, cb, opties = {}, fout = () => {}) {
   if (subs[sleutel]) return;
-  subs[sleutel] = onSnapshot(ref, opties, cb, (e) => { delete subs[sleutel]; if (e.code !== 'permission-denied') console.warn(sleutel, e.code); });
+  subs[sleutel] = onSnapshot(ref, opties, cb, (e) => { delete subs[sleutel]; if (e.code !== 'permission-denied') console.warn(sleutel, e.code); else fout(); });
 }
 function stop(sleutel) { if (subs[sleutel]) { subs[sleutel](); delete subs[sleutel]; } }
 const vraagtOp = new Set();
@@ -57,8 +59,22 @@ onAuthStateChanged(auth, async (user) => {
     if (lid && !lid.geblokkeerd) alsLid();
   }, { includeMetadataChanges: true });
   luister('inst', R('club', 'instellingen'), (s) => { if (s.exists() || !s.metadata.fromCache) zet({ inst: s.exists() ? s.data() : null }); });
-  luister('spellen', R('club', 'spellen'), (s) => zet({ spellen: s.exists() ? s.data().lijst.map(verrijk(spelbeeld, doosbeeld)) : [] }));
+  luister('spellen', R('club', 'spellen'), (s) => {
+    const d = s.exists() ? s.data() : { lijst: [] };
+    lijstNu = d.lijst; zet({ weg: d.weg || [] }); tekenSpellen(); haalDozen();
+  });
 });
+let lijstNu = [];
+const tekenSpellen = () => zet({ spellen: lijstNu.map(verrijk(spelbeeld, doosbeeld)) });
+// Foto's van dozen die het bestuur zelf toevoegde.
+function haalDozen() {
+  if (D.lid) for (const g of lijstNu) {
+    const k = 'd' + g.id + ':' + g.foto;
+    if (!g.foto || vraagtOp.has(k)) continue;
+    vraagtOp.add(k);
+    getDoc(R('dozen', g.id)).then((s) => { if (s.exists()) { zetEigenDoos(g.id, s.data().data); tekenSpellen(); } }, () => vraagtOp.delete(k));
+  }
+}
 async function rollen() {
   const u = auth.currentUser; if (!u) return;
   let vlag = false;
@@ -77,7 +93,7 @@ export async function kijkBeheer() {
   if (auth.currentUser === u) zet({ beheer, hoofd: beheer && hoofd, oudeRegels: beheer && oud });
 }
 function alsLid() {
-  const u = ikId();
+  const u = ikId(); haalDozen();
   const m = (D.user.email || '').toLowerCase();
   if (localStorage.getItem('mail:' + u) !== m) setDoc(R('prive', u), { mail: m }).then(() => localStorage.setItem('mail:' + u, m), () => {});
   luister('agenda', query(C('agenda'), orderBy('datum')), (s) => { zet({ agenda: rij(s) }); volgKomst(); });
@@ -115,8 +131,6 @@ export const isBestuur = () => D.beheer || (D.bestuurslid && D.mailOk);
 export const mag = (r) => D.beheer || (isBestuur() && !((D.inst && D.inst.rechtenUit) || []).includes(r));
 export const toont = (blok) => !((D.inst && D.inst.blokkenUit) || []).includes(blok);
 export const bewaarInst = (o) => setDoc(R('club', 'instellingen'), o, { merge: true });
-const kaal = ({ id, naam, min, max, kort, lang, w, uit }) => ({ id, naam, min, max, kort, lang, w, uit });
-export const bewaarSpellen = (l) => setDoc(R('club', 'spellen'), { lijst: l.map(kaal) });
 
 // Uitsnede van een spelbeeld in de zeshoek: x en y in procent, z is de zoom. Staat los van de spellenlijst,
 // zodat ze blijft bestaan als die vanuit BoardGameGeek wordt bijgewerkt. Het beeld zelf verandert nooit.
@@ -184,6 +198,7 @@ export async function verwijderAccount() {
   for (const t of Object.values(D.tweede)) if (t.voor === u && !t.verkocht) await updateDoc(R('tweedehands', t.id), { voor: '' });
   for (const p of D.partijen) if (p.door === u) weg.push(R('partijen', p.id));
   for (const r of weg) await deleteDoc(r);
+  await deleteDoc(R('uitleg', u)).catch(() => {});
   await deleteDoc(R('leden', u));
   await deleteUser(user);
 }
@@ -252,8 +267,63 @@ export async function zetTop5(spellen) {
 }
 export const wisselTop5 = (id) => { const t = D.top5[ikId()] || []; return t.includes(id) ? zetTop5(t.filter((x) => x !== id)) : t.length < 5 ? zetTop5([...t, id]) : Promise.resolve(); };
 
+// ---------- spelbeheer ----------
+// De lijst staat in één document. Alles gaat via een transactie, zodat twee bestuursleden elkaars werk niet overschrijven.
+// vast = in de app aangepast, BoardGameGeek blijft er dan af. weg = in de app verwijderd, komt niet vanzelf terug.
+const kaal = ({ id, naam, min, max, kort, lang, w, uit, vast, foto }) => ({ id, naam, min, max, kort, lang, w: w ?? 2, uit: uit || [], ...(vast ? { vast: true } : {}), ...(foto ? { foto } : {}) });
+const opLijst = (f) => runTransaction(db, async (t) => {
+  const s = await t.get(R('club', 'spellen')), o = s.exists() ? s.data() : {}, weg = o.weg || [], n = f(o.lijst || [], weg);
+  t.set(R('club', 'spellen'), { lijst: sorteer(n.lijst).map(kaal), weg: (n.weg || weg).map(kaal) });
+  return n;
+});
+// Zonder eerdere import is de startlijst wat BoardGameGeek ons het laatst gaf.
+export const bggLijst = () => (D.bgg ? D.bgg.lijst : LIJST);
+export const verschillen = () => bggVerschil(aanbod(), bggLijst());
+export function volgKast() {
+  luister('bgg', R('club', 'bgg'), (s) => zet({ bgg: s.exists() ? s.data() : null }));
+  luister('kast', C('kast'), (s) => { const k = Object.fromEntries(rij(s).map((x) => [x.id, x])), { telling, ...kast } = k; zet({ kast, telling: telling || null, kastOud: false }); }, {}, () => zet({ kastOud: true }));
+}
+const zelfdeNaam = (n) => (g) => zoekNorm(g.naam) === zoekNorm(n);
+export const kentNaam = (naam, behalve) => D.spellen.find((g) => g.id !== behalve && zelfdeNaam(naam)(g));
+export async function spelBij(o, foto) {
+  // Kennen we het spel al van BoardGameGeek, dan houdt het zijn nummer en dus ook zijn afbeelding.
+  const oud = D.weg.find(zelfdeNaam(o.naam)) || bggLijst().find(zelfdeNaam(o.naam)) || { id: 'eigen' + Date.now(), w: 2, uit: [] };
+  const extra = foto ? await bewaarDoos(oud.id, foto) : {};
+  await opLijst((l, weg) => ({ lijst: [...l.filter((g) => g.id !== oud.id), { ...oud, ...o, ...extra, vast: true }], weg: weg.filter((g) => g.id !== oud.id) }));
+  return oud.id;
+}
+async function bewaarDoos(id, data) { await setDoc(R('dozen', id), { data }); return { foto: Date.now() }; }
+export async function spelWijzig(id, o, foto) {
+  const extra = foto ? await bewaarDoos(id, foto) : {};
+  return opLijst((l) => ({ lijst: l.map((g) => (g.id === id ? { ...g, ...o, ...extra, vast: true } : g)) }));
+}
+export const spelWeg = (id) => opLijst((l, weg) => ({ lijst: l.filter((g) => g.id !== id), weg: [...weg.filter((g) => g.id !== id), ...l.filter((g) => g.id === id)] }));
+export const spelTerug = (id) => opLijst((l, weg) => {
+  const g = weg.find((x) => x.id === id) || bggLijst().find((x) => x.id === id);
+  return { lijst: g && !l.some((x) => x.id === id) ? [...l, { ...g, vast: true }] : l, weg: weg.filter((x) => x.id !== id) };
+});
+export async function neemBggOver(bgg) {
+  const vorig = bggLijst();
+  const n = await opLijst((l, weg) => bggSamen(l, weg, vorig, bgg));
+  await setDoc(R('club', 'bgg'), { lijst: bgg.map(kaal), tijd: Date.now() });
+  return n;
+}
+export const zetKast = (id, o) => setDoc(R('kast', id), { ...o, door: ikId(), tijd: Date.now() }, { merge: true });
+export const startTelling = () => setDoc(R('kast', 'telling'), { start: Date.now(), klaar: 0, door: ikId(), gezien: {} });
+export async function zetGezien(id, ja) {
+  await updateDoc(R('kast', 'telling'), { ['gezien.' + id]: ja ? ikId() : deleteField() });
+  if (ja && D.kast[id] && D.kast[id].staat === 'kwijt') await zetKast(id, { staat: '' });
+}
+export const sluitTelling = () => updateDoc(R('kast', 'telling'), { klaar: Date.now() });
+
+// Wie van het bestuur kan welk spel uitleggen: één document per persoon.
+export const volgUitleg = () => luister('uitleg', C('uitleg'), (s) => zet({ uitleg: Object.fromEntries(rij(s).map((x) => [x.id, x.spellen || []])), uitlegOud: false }), {}, () => zet({ uitlegOud: true }));
+export const uitleggers = (id) => Object.keys(D.uitleg).filter((u) => D.uitleg[u].includes(id));
+export const wisselUitleg = (id) => setDoc(R('uitleg', ikId()), { spellen: (D.uitleg[ikId()] || []).includes(id) ? arrayRemove(id) : arrayUnion(id) }, { merge: true });
+
 // ---------- beheer ----------
 export function volgBeheer() {
+  volgKast();
   haalLeden();
   luister('bestuurslijst', C('bestuur'), (s) => zet({ bestuur: rij(s).map((x) => x.id).sort(), beheerders: rij(s).filter((x) => x.beheer).map((x) => x.id) }));
   luister('mails', C('prive'), (s) => zet({ mails: Object.fromEntries(rij(s).map((x) => [x.id, x.mail])) }));
@@ -265,6 +335,7 @@ export async function wisBestuur(mail) {
   await deleteDoc(R('bestuur', mail));
   const uid = Object.keys(D.mails).find((u) => D.mails[u] === mail);
   if (uid && D.top5[uid]) await deleteDoc(R('top5', uid));
+  if (uid) await deleteDoc(R('uitleg', uid)).catch(() => {});
 }
 export const blokkeer = (uid, geblokkeerd) => updateDoc(R('leden', uid), { geblokkeerd });
 export async function startklaar(lijst, verkoop, agenda, flyer) {

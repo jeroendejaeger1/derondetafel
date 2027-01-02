@@ -1,9 +1,12 @@
 const B = import.meta.glob('./beeld/**/*.webp', { eager: true, query: '?url', import: 'default' });
 export const beeld = (naam) => B[`./beeld/${naam}.webp`];
 // doos/ = de hele voorkant van de doos, spel/ = een oudere, kleine tekening. De doos gaat voor.
-export const doosbeeld = (id) => B[`./beeld/doos/${id}.webp`] || '';
+// Een foto van de doos die het bestuur zelf toevoegde (data-URL), gaat voor op het bestand in de app.
+const eigen = {};
+export const zetEigenDoos = (id, data) => { eigen[id] = data; };
+export const doosbeeld = (id) => eigen[id] || B[`./beeld/doos/${id}.webp`] || '';
 // Kleine versie van de doos voor in de lijsten, zodat de gsm minder moet downloaden.
-export const doosKlein = (id) => B[`./beeld/klein/${id}.webp`] || doosbeeld(id);
+export const doosKlein = (id) => eigen[id] || B[`./beeld/klein/${id}.webp`] || doosbeeld(id);
 export const tekening = (id) => B[`./beeld/spel/${id}.webp`] || '';
 export const spelbeeld = (id) => doosbeeld(id) || tekening(id);
 // De naam wordt bij het lid bewaard: nooit hernoemen of weghalen, enkel bijvoegen.

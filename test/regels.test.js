@@ -163,3 +163,32 @@ test('beheersrechten: enkel de hoofdbeheerder geeft ze, en ze werken', async () 
   await nee(setDoc(doc(B(), 'club/instellingen'), {}));
   await ja(setDoc(doc(B(), 'top5/bram'), { spellen: ['1'] }));
 });
+test('spelbeheer: bestuur houdt lijst, kast en dozen bij; leden niet', async () => {
+  const l = { lijst: [{ id: '1', naam: 'x' }], weg: [] }, k = { staat: 'kwijt', door: 'bram', tijd: 1 };
+  await ja(setDoc(doc(B(), 'club/spellen'), l));
+  await nee(setDoc(doc(A(), 'club/spellen'), l));
+  await nee(setDoc(doc(B(), 'club/spellen'), { ...l, x: 1 }));
+  await nee(deleteDoc(doc(B(), 'club/spellen')));
+  await nee(setDoc(doc(B(), 'club/bgg'), l));
+  await nee(setDoc(doc(B(), 'club/instellingen'), l));
+  await ja(setDoc(doc(B(), 'kast/1'), k));
+  await ja(getDocs(collection(B(), 'kast')));
+  await ja(setDoc(doc(B(), 'kast/telling'), { start: 1, klaar: 0, door: 'bram', gezien: {} }));
+  await ja(updateDoc(doc(B(), 'kast/telling'), { 'gezien.1': 'bram' }));
+  await nee(getDoc(doc(A(), 'kast/1')));
+  await nee(setDoc(doc(A(), 'kast/1'), k));
+  await ja(setDoc(doc(B(), 'dozen/1'), { data: foto }));
+  await nee(setDoc(doc(B(), 'dozen/1'), { data: 'https://x' }));
+  await ja(getDoc(doc(A(), 'dozen/1')));
+  await nee(setDoc(doc(A(), 'dozen/1'), { data: foto }));
+  await ja(setDoc(doc(BEH(), 'club/instellingen'), { rechtenUit: ['spellen'] }));
+  await nee(setDoc(doc(B(), 'club/spellen'), l));
+  await nee(getDoc(doc(B(), 'kast/1')));
+});
+test('uitleg: elk bestuurslid enkel voor zichzelf, leden niet', async () => {
+  const s = { spellen: ['1'] };
+  await ja(setDoc(doc(B(), 'uitleg/bram'), s)); await ja(getDocs(collection(B(), 'uitleg')));
+  await nee(setDoc(doc(B(), 'uitleg/anke'), s)); await nee(setDoc(doc(A(), 'uitleg/anke'), s)); await nee(getDoc(doc(A(), 'uitleg/bram')));
+  await nee(setDoc(doc(B(), 'uitleg/bram'), { ...s, x: 1 })); await ja(deleteDoc(doc(A(), 'uitleg/anke')));
+  await ja(deleteDoc(doc(BEH(), 'uitleg/bram')));
+});

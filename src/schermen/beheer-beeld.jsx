@@ -1,4 +1,5 @@
 import { beeld } from '../beeld.js';
+import { Verschil } from '../spelbeheer.jsx';
 import { ZesMidden, SpelImg, SpelVak, Uitsnede, Gezicht, ActiviteitVorm } from '../delen.jsx';
 
 export const EditieV = ($) => <>
@@ -158,9 +159,12 @@ export const SpellenV = ($) => <>
 <section style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <h2 style="font-size: 28px">Bijwerken vanuit BoardGameGeek</h2>
 <p>Exporteer jullie collectie op BoardGameGeek en kies hier het bestand (collection.csv). Aankoopprijzen en notities worden niet overgenomen.</p>
+<p>Nieuwe spellen komen erbij. Wat jullie in de app aanpasten of verwijderden, blijft zo.</p>
 <label class="rand fotoknop">Kies het bestand<input type="file" accept=".csv,text/csv" onChange={$.kiesCsv} /></label>
-{$.csv && <div class="melding"><p>{$.csv.tekst}</p>{$.csv.nieuw && <p>Nieuw: {$.csv.nieuw}</p>}{$.csv.weg && <p>Verdwijnt: {$.csv.weg}</p>}<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="vol" onClick={$.csvJa}>Neem over</button><button type="button" class="rand" onClick={$.csvNee}>Annuleer</button></div></div>}
+{$.csv && <div class="melding"><p>{$.csv.tekst}</p>{$.csv.nieuw && <p>Nieuw: {$.csv.nieuw}</p>}<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="vol" onClick={$.csvJa}>Neem over</button><button type="button" class="rand" onClick={$.csvNee}>Annuleer</button></div></div>}
 <p role="status">{$.csvMeld}</p>
+<h2 style="font-size: 28px">Verschillen</h2>
+<Verschil v={$.verschil} />
 <h2 style="font-size: 28px">Zelf een spel toevoegen</h2>
 <label for="gn" style="font-weight: 600">Naam</label><input id="gn" class="veld" maxlength="100" value={$.gn} onInput={$.gnW} style="margin-top: -6px" />
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><label>Spelers vanaf<input type="number" min="1" class="veld" value={$.gmin} onInput={$.gminW} /></label><label>Spelers tot<input type="number" min="1" class="veld" value={$.gmax} onInput={$.gmaxW} /></label><label>Minuten<input type="number" min="1" class="veld" value={$.gtijd} onInput={$.gtijdW} /></label></div>

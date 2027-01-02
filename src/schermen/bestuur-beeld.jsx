@@ -32,7 +32,7 @@ export const BKomV = ($) => <>
 <h1 style="font-size: 40px">Wie komt er?</h1>
 <p>Leden die op "Ik kom" tikten voor {$.bDatum}.</p>{!$.komers.length && <p>Nog niemand tikte op "Ik kom".</p>}
 {$.gevraagd.length > 0 && <h2 style="font-size: 27px">Dit spelen ze graag</h2>}
-{$.gevraagd.map((g) => <><div style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: #e2eff3"><span style="font-family: 'Londrina Solid', Impact, sans-serif; font-size: 34px; line-height: 1; color: #c0305a">{g.n}</span><div><strong style="font-size: 18px">{g.naam}</strong><p style="color: #5b4a40">{g.wie}</p></div></div></>)}
+{$.gevraagd.map((g) => <><div style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: #e2eff3"><span style="font-family: 'Londrina Solid', Impact, sans-serif; font-size: 34px; line-height: 1; color: #c0305a">{g.n}</span><div><strong style="font-size: 18px">{g.naam}</strong><p style="color: #5b4a40">{g.wie}</p>{g.legt && <p>{g.legt}</p>}</div></div></>)}
 {$.komers.length > 0 && <h2 style="font-size: 27px">Aanwezig</h2>}
 {$.komers.map((l) => <><div style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #d8e3e6"><span class="hex" aria-hidden="true" style="width: 55px; height: 48px; flex: none; display: grid; place-items: center; background: #e2eff3"><Gezicht wie={l} /></span><div><strong style="font-size: 17px">{l.naam}</strong><p style="color: #5b4a40">{l.info}</p></div></div></>)}
 </section>

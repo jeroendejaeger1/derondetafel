@@ -70,4 +70,21 @@ export function leesCollectie(tekst) {
   if (!basis.length) throw new Error('geen-bgg');
   return sorteer(basis);
 }
+// Neemt een nieuwe lijst van BoardGameGeek over zonder het werk van het bestuur ongedaan te maken:
+// - nieuw op BGG: komt erbij, behalve als het in de app verwijderd is of BGG het al eerder gaf (dan haalde iemand het weg);
+// - in de app aangepast (vast): blijft zoals het is;
+// - verdwenen op BGG: blijft staan en wordt als verschil gemeld.
+const zelfde = (l) => { const ids = new Set(l.map((g) => g.id)), namen = new Set(l.map((g) => zoekNorm(g.naam))); return (g) => ids.has(g.id) || namen.has(zoekNorm(g.naam)); };
+export function bggSamen(lijst, weg, vorig, bgg) {
+  const inApp = zelfde(lijst), gewist = zelfde(weg), eerder = new Set(vorig.map((g) => g.id)), op = new Map(bgg.map((g) => [g.id, g]));
+  const nieuw = bgg.filter((g) => !inApp(g) && !gewist(g) && !eerder.has(g.id));
+  const tekst = (g) => JSON.stringify([g.naam, g.min, g.max, g.kort, g.lang, g.w, g.uit || []]);
+  let bij = 0;
+  const rest = lijst.map((g) => { const b = op.get(g.id); if (!b || g.vast || tekst(b) === tekst(g)) return g; bij++; return { ...g, ...b }; });
+  return { lijst: [...rest, ...nieuw], nieuw, bij };
+}
+export function bggVerschil(lijst, bgg) {
+  const inApp = zelfde(lijst), opBgg = zelfde(bgg);
+  return { enkelBgg: bgg.filter((g) => !inApp(g)), enkelApp: lijst.filter((g) => !opBgg(g)) };
+}
 export const sorteer = (l) => l.slice().sort((a, b) => a.naam.replace(/^(The|De|El|Het) /i, '').localeCompare(b.naam.replace(/^(The|De|El|Het) /i, ''), 'nl'));

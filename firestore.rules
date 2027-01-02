@@ -54,6 +54,33 @@ service cloud.firestore {
     match /club/{id} {
       allow read: if ingelogd();
       allow write: if isBeheer();
+      // Spelbeheer: het bestuur houdt de spellenlijst bij, maar kan ze niet wissen.
+      allow create, update: if id == 'spellen' && mag('spellen')
+        && request.resource.data.keys().hasOnly(['lijst', 'weg'])
+        && request.resource.data.lijst is list && request.resource.data.weg is list;
+    }
+    // Waar is een spel, wat ontbreekt er, en de telling van de kast: enkel voor het bestuur.
+    match /kast/{id} {
+      allow read, delete: if mag('spellen');
+      allow create, update: if mag('spellen')
+        && request.resource.data.keys().hasOnly(['staat', 'noot', 'door', 'tijd', 'start', 'klaar', 'gezien'])
+        && request.resource.data.door is string && kort(request.resource.data.get('noot', ''), 500);
+    }
+    // Wie kan welk spel uitleggen: elk bestuurslid duidt dat voor zichzelf aan.
+    match /uitleg/{uid} {
+      allow read: if mag('uitleg');
+      allow create, update: if uid == ik() && mag('uitleg')
+        && request.resource.data.keys().hasOnly(['spellen'])
+        && request.resource.data.spellen is list && request.resource.data.spellen.size() <= 1000;
+      allow delete: if isBeheer() || (ingelogd() && uid == ik());
+    }
+    // Foto van een doos, door het bestuur toegevoegd.
+    match /dozen/{id} {
+      allow read: if isLid();
+      allow delete: if mag('spellen');
+      allow create, update: if mag('spellen')
+        && request.resource.data.keys().hasOnly(['data']) && kort(request.resource.data.data, 200000)
+        && request.resource.data.data[0:23] == 'data:image/jpeg;base64,';
     }
 
     match /leden/{uid} {

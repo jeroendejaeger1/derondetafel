@@ -7,6 +7,8 @@ import { gezicht, Installeren, isApp } from './delen.jsx';
 import * as H from './hulp.js';
 import * as L from './schermen/leden-beeld.jsx';
 import * as B from './schermen/bestuur-beeld.jsx';
+import { spelbeheer, SPELTAAK, SPVIEW } from './spelbeheer.jsx';
+import { uitleg, UITTAAK, UitlegV, wieLegtUit } from './uitleg.jsx';
 
 const k = 'var(--k)', INKT = '#2e1c12';
 const aan = (v) => ({ aan: v, bg: v ? k : '#ffffff', fg: v ? '#ffffff' : INKT });
@@ -113,7 +115,7 @@ function bestuur() {
   const top = D.top5[u] || [], meest = U.meest !== false, opAvond = U.maat !== 'keer', max = Math.max(1, ...Object.values(pop).map((x) => (opAvond ? x.a : x.k)));
   const M = (g) => (opAvond ? [P(g.id).a, P(g.id).k] : [P(g.id).k, P(g.id).a]);
   const koop = Object.values(D.tweede).filter((t) => !t.verkocht && X.SPEL(t.id));
-  const TAAK = [['b-ed', 'tafel', 'Wat ligt op tafel?', 'Noteer tijdens de clubavond', 'dobbelsteen'], ['b-kom', 'komst', 'Wie komt er?', 'En wat spelen ze graag', 'pionnen'], ['b-msg', 'berichten', 'Bericht sturen', 'Naar alle leden', 'tekstballon'], ['b-ag', 'agenda', 'Activiteit toevoegen', 'Met affiche of flyer', 'kalender'], ['b-tw', 'tweedehands', '2dehands', koop.length + ' spellen te koop', 'prijskaart'], ['b-top', 'top5', 'Mijn top 5', top.length + ' van 5 gekozen', 'hart'], ['b-pop', 'populariteit', 'Populariteit', 'Wat ligt vaak op tafel?', 'trofee']];
+  const TAAK = [['b-ed', 'tafel', 'Wat ligt op tafel?', 'Noteer tijdens de clubavond', 'dobbelsteen'], ['b-kom', 'komst', 'Wie komt er?', 'En wat spelen ze graag', 'pionnen'], ['b-msg', 'berichten', 'Bericht sturen', 'Naar alle leden', 'tekstballon'], ['b-ag', 'agenda', 'Activiteit toevoegen', 'Met affiche of flyer', 'kalender'], ['b-tw', 'tweedehands', '2dehands', koop.length + ' spellen te koop', 'prijskaart'], SPELTAAK(), UITTAAK(), ['b-top', 'top5', 'Mijn top 5', top.length + ' van 5 gekozen', 'hart'], ['b-pop', 'populariteit', 'Populariteit', 'Wat ligt vaak op tafel?', 'trofee']];
   return {
     naarBestuur: () => ga('bestuur'), aantalSpellen: X.aanbod().length, jaar: jaar(),
     bVolgende: v ? `Volgende spelavond: ${H.datumLang(v.datum)}.` : 'Er staat nog geen spelavond in de agenda.', bDatum: v ? H.datumKort(v.datum) : 'de volgende spelavond',
@@ -139,13 +141,13 @@ function bestuur() {
     bPop: X.aanbod().slice().sort((a, b) => (meest ? 1 : -1) * (M(b)[0] - M(a)[0] || M(b)[1] - M(a)[1]) || naam(a, b)).slice(0, 15).map((g) => ({ naam: g.naam, tekst: `${H.aantalAvond(P(g.id).a)}, ${P(g.id).k} keer`, pct: Math.round(M(g)[0] / max * 100) + '%' }))
   };
 }
-export const gevraagd = (tl) => Object.keys(tl).sort((a, b) => tl[b].length - tl[a].length || X.spelnaam(a).localeCompare(X.spelnaam(b))).map((g) => ({ naam: X.spelnaam(g), wie: tl[g].map(X.naamVan).join(', '), n: tl[g].length }));
+export const gevraagd = (tl) => Object.keys(tl).sort((a, b) => tl[b].length - tl[a].length || X.spelnaam(a).localeCompare(X.spelnaam(b))).map((g) => ({ naam: X.spelnaam(g), wie: tl[g].map(X.naamVan).join(', '), legt: wieLegtUit(g), n: tl[g].length }));
 export const prijsW = (id) => (e) => { const p = e.target.value === '' ? null : Math.max(0, Math.round(parseFloat(e.target.value) * 100) / 100); if (p === null || !isNaN(p)) doe(() => X.zetPrijs(id, p)); };
 export const stuur = (t, x, m) => ((U[t] || '').trim() && (U[x] || '').trim() ? doe(() => X.stuurBericht(U[t].slice(0, 120), U[x].slice(0, 4000)), () => set({ [t]: '', [x]: '', [m]: 'Verstuurd. Leden zien het in de app.' })) : set({ [m]: 'Vul een titel en een bericht in.' }));
 
 const VIEW = { start: L.StartV, agenda: L.AgendaV, spellen: L.SpellenV, log: L.LogV, vrienden: L.VriendenV, berichten: L.BerichtenV, detail: L.DetailV, vriend: L.VriendV, profiel: L.ProfielV };
-const BVIEW = { bestuur: B.BestuurV, 'b-ed': B.BEdV, 'b-kom': B.BKomV, 'b-msg': B.BMsgV, 'b-tw': B.BTwV, 'b-top': B.BTopV, 'b-pop': B.BPopV, 'b-ag': B.BAgV };
-const RECHT = { 'b-ed': 'tafel', 'b-kom': 'komst', 'b-msg': 'berichten', 'b-tw': 'tweedehands', 'b-top': 'top5', 'b-pop': 'populariteit', 'b-ag': 'agenda' };
+const BVIEW = { bestuur: B.BestuurV, 'b-ed': B.BEdV, 'b-kom': B.BKomV, 'b-msg': B.BMsgV, 'b-tw': B.BTwV, 'b-top': B.BTopV, 'b-pop': B.BPopV, 'b-ag': B.BAgV, ...SPVIEW, 'b-uit': UitlegV };
+const RECHT = { 'b-ed': 'tafel', 'b-kom': 'komst', 'b-msg': 'berichten', 'b-tw': 'tweedehands', 'b-top': 'top5', 'b-pop': 'populariteit', 'b-ag': 'agenda', ...Object.fromEntries(Object.keys(SPVIEW).map((t) => [t, 'spellen'])), 'b-uit': 'uitleg' };
 
 export function Gsm() {
   const { D } = X, best = X.isBestuur(), v = X.volgende();
@@ -153,8 +155,8 @@ export function Gsm() {
   if (BVIEW[tab] && (!best || (RECHT[tab] && !X.mag(RECHT[tab])))) tab = 'start';
   if (tab === 'log' && !X.toont('loggen')) tab = 'start';
   if (!VIEW[tab] && !BVIEW[tab] && tab !== 'installeren') tab = 'start'; // tabblad van het beheer
-  useEffect(() => { if (tab === 'vrienden' || BVIEW[tab]) X.haalLeden(); if (BVIEW[tab]) { if (v && X.mag('komst')) X.volgAlleKomst(v.id); if (X.mag('tafel') || X.mag('populariteit')) X.volgTafels(); } }, [tab, v && v.id]);
-  const $ = BVIEW[tab] ? bestuur() : leden(), V = VIEW[tab] || BVIEW[tab], g = gezicht(X.ikId());
+  useEffect(() => { if (tab === 'vrienden' || BVIEW[tab]) X.haalLeden(); if (BVIEW[tab]) { if (v && X.mag('komst')) X.volgAlleKomst(v.id); if (X.mag('tafel') || X.mag('populariteit')) X.volgTafels(); if (X.mag('spellen')) X.volgKast(); if (X.mag('uitleg')) X.volgUitleg(); } }, [tab, v && v.id]);
+  const $ = tab === 'b-uit' ? uitleg() : SPVIEW[tab] ? spelbeheer() : BVIEW[tab] ? bestuur() : leden(), V = VIEW[tab] || BVIEW[tab], g = gezicht(X.ikId());
   const nieuw = D.berichten.filter((b) => b.tijd > gelezenTot() && b.door !== X.ikId()).length;
   const actief = { detail: 'spellen', vriend: 'vrienden' }[tab] || (tab.startsWith('b-') ? 'bestuur' : tab);
   const vragen = D.vrienden.filter((x) => !x.ok && x.van !== X.ikId()).length;
