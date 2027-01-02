@@ -1,5 +1,5 @@
 import { beeld } from '../beeld.js';
-import { ZesMidden, SpelImg, Uitsnede, Gezicht, ActiviteitVorm } from '../delen.jsx';
+import { ZesMidden, SpelImg, SpelVak, Uitsnede, Gezicht, ActiviteitVorm } from '../delen.jsx';
 
 export const EditieV = ($) => <>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: end">
@@ -138,7 +138,7 @@ export const SpellenV = ($) => <>
 <Uitsnede src={$.snit.beeld} snit={$.snit.snit} wijzig={$.snit.wijzig} naam={$.snit.naam} />
 <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div><h2 style="font-size: 32px">{$.snit.naam}</h2><p style="color: #5b4a40">Spel met afbeelding {$.snit.plaats}</p></div>
-<p>Versleep het beeld tot de mooiste tekening in de zeshoek staat. Zoom met de schuifbalk of het muiswiel.</p>
+<p>Dit is de zeshoek op de startpagina. Versleep het beeld tot de mooiste tekening erin staat. Zoom met de schuifbalk of het muiswiel.</p>
 <div style="display: flex; align-items: center; gap: 12px"><span class="hex" aria-hidden="true" style="width: 136px; height: 118px; flex: none"><SpelImg src={$.snit.beeld} snit={$.snit.snit} /></span><span class="hex" aria-hidden="true" style="width: 64px; height: 56px; flex: none"><SpelImg src={$.snit.beeld} snit={$.snit.snit} /></span><span style="color: #5b4a40">Zo groot zien leden het.</span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="vol" onClick={$.snit.bewaar} disabled={!$.snit.gewijzigd}>Bewaar</button><button type="button" class="vol" onClick={$.snit.verder}>{$.snit.gewijzigd ? 'Bewaar en ga naar' : 'Ga naar'} {$.snit.volgend}</button>{$.snit.midden && <button type="button" class="rand" onClick={$.snit.midden}>Begin opnieuw</button>}<button type="button" class="rand" onClick={$.snit.sluit}>Sluit</button></div>
 <p role="status">{$.snit.meld}</p>
@@ -150,7 +150,7 @@ export const SpellenV = ($) => <>
 <p>Kies met "In de kijker" tot drie spellen voor de startpagina. Nu gekozen: {$.kijkerNamen}.</p>
 <label for="zoeks" style="font-weight: 600">Zoek een spel</label><input id="zoeks" type="search" class="veld" value={$.zoek} onInput={$.zoekWijzig} style="margin-top: -6px" />
 <label style="display: flex; align-items: center; gap: 12px; min-height: 44px"><input type="checkbox" checked={$.enkelBeeld} onChange={$.enkelBeeldW} style="width: 24px; height: 24px; accent-color: #1e7090" />Toon enkel spellen met een afbeelding</label>
-{$.lijst.map((g) => <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; border-bottom: 1px solid #d8e3e6">{g.beeld && <span class="hex" aria-hidden="true" style="width: 64px; height: 56px; flex: none"><SpelImg src={g.beeld} /></span>}<div style="flex: 1 1 200px"><strong style="font-size: 17px">{g.naam}</strong><p style="color: #5b4a40">{g.info}</p></div>{g.beeld && <button type="button" class="rand" onClick={g.pas} aria-label={`Beeld van ${g.naam} aanpassen`}>Pas beeld aan</button>}<button type="button" class={g.kijk ? 'vol' : 'rand'} aria-pressed={g.kijk} onClick={g.kijker}>In de kijker</button><button type="button" class="rand" onClick={g.weg}>{g.wegL}</button></div>)}
+{$.lijst.map((g) => <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px; border-bottom: 1px solid #d8e3e6">{g.beeld && <SpelVak g={g} b={64} px={30} />}<div style="flex: 1 1 200px"><strong style="font-size: 17px">{g.naam}</strong><p style="color: #5b4a40">{g.info}</p></div>{g.beeld && <button type="button" class="rand" onClick={g.pas} aria-label={`Beeld van ${g.naam} aanpassen`}>Pas beeld aan</button>}<button type="button" class={g.kijk ? 'vol' : 'rand'} aria-pressed={g.kijk} onClick={g.kijker}>In de kijker</button><button type="button" class="rand" onClick={g.weg}>{g.wegL}</button></div>)}
 {$.meer > 0 && <p>En nog {$.meer} andere. Typ een paar letters om te zoeken.</p>}
 </section>
 <section style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">

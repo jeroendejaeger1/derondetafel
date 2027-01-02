@@ -8,7 +8,7 @@ import {
   increment, deleteField, writeBatch, clearIndexedDbPersistence, terminate
 } from 'firebase/firestore';
 import { auth, db } from './firebase.js';
-import { spelbeeld } from './beeld.js';
+import { spelbeeld, doosbeeld } from './beeld.js';
 import { clubdag, verrijk } from './hulp.js';
 
 const leeg = () => ({
@@ -57,7 +57,7 @@ onAuthStateChanged(auth, async (user) => {
     if (lid && !lid.geblokkeerd) alsLid();
   }, { includeMetadataChanges: true });
   luister('inst', R('club', 'instellingen'), (s) => { if (s.exists() || !s.metadata.fromCache) zet({ inst: s.exists() ? s.data() : null }); });
-  luister('spellen', R('club', 'spellen'), (s) => zet({ spellen: s.exists() ? s.data().lijst.map(verrijk(spelbeeld)) : [] }));
+  luister('spellen', R('club', 'spellen'), (s) => zet({ spellen: s.exists() ? s.data().lijst.map(verrijk(spelbeeld, doosbeeld)) : [] }));
 });
 async function rollen() {
   const u = auth.currentUser; if (!u) return;
@@ -83,7 +83,11 @@ function alsLid() {
   luister('agenda', query(C('agenda'), orderBy('datum')), (s) => { zet({ agenda: rij(s) }); volgKomst(); });
   luister('berichten', query(C('berichten'), orderBy('tijd', 'desc'), limit(30)), (s) => zet({ berichten: rij(s) }));
   luister('tweede', C('tweedehands'), (s) => zet({ tweede: Object.fromEntries(rij(s).map((x) => [x.id, x])) }));
-  luister('top5', C('top5'), (s) => { zet({ top5: Object.fromEntries(rij(s).map((x) => [x.id, x.spellen])) }); });
+  luister('top5', C('top5'), (s) => {
+    const top5 = Object.fromEntries(rij(s).map((x) => [x.id, x.spellen]));
+    if (top5Bezig && D.top5[u]) top5[u] = D.top5[u]; // een verlate melding mag de nieuwste keuze niet terugdraaien
+    zet({ top5 });
+  });
   luister('vrienden', query(C('vrienden'), where('leden', 'array-contains', u)), (s) => { zet({ vrienden: s.docs.map((d) => { const v = d.data(); return { ...v, id: d.id, wie: v.leden.find((x) => x !== u), wacht: d.metadata.hasPendingWrites }; }) }); volgKomst(); }, { includeMetadataChanges: true });
   luister('partijen', query(C('partijen'), where('spelers', 'array-contains', u)), (s) => zet({ partijen: rij(s).sort((a, b) => b.datum.localeCompare(a.datum)) }));
 }
@@ -117,9 +121,11 @@ export const bewaarSpellen = (l) => setDoc(R('club', 'spellen'), { lijst: l.map(
 // Uitsnede van een spelbeeld in de zeshoek: x en y in procent, z is de zoom. Staat los van de spellenlijst,
 // zodat ze blijft bestaan als die vanuit BoardGameGeek wordt bijgewerkt. Het beeld zelf verandert nooit.
 export const GEEN_SNIT = { x: 50, y: 50, z: 1 };
-export const snit = (id) => ({ ...GEEN_SNIT, ...((D.inst && D.inst.snit) || {})[id] });
+// Een doos krijgt een eigen sleutel: de uitsnede van de oude tekening past daar niet op.
+const snitNr = (id) => (doosbeeld(id) ? 'd' + id : id);
+export const snit = (id) => ({ ...GEEN_SNIT, ...((D.inst && D.inst.snit) || {})[snitNr(id)] });
 export const snitVan = (src) => { const g = D.spellen.find((s) => s.beeld === src); return g ? snit(g.id) : GEEN_SNIT; };
-export const zetSnit = (id, s) => bewaarInst({ snit: { [id]: s ? { x: s.x, y: s.y, z: s.z } : deleteField() } });
+export const zetSnit = (id, s) => bewaarInst({ snit: { [snitNr(id)]: s ? { x: s.x, y: s.y, z: s.z } : deleteField() } });
 
 // ---------- afgeleide gegevens ----------
 export const SPEL = (id) => D.spellen.find((g) => g.id === id);
@@ -229,7 +235,12 @@ export const nietTeKoop = (id) => deleteDoc(R('tweedehands', id));
 export const zetPrijs = (id, prijs) => updateDoc(R('tweedehands', id), { prijs });
 export const zetVerkocht = (id, verkocht) => updateDoc(R('tweedehands', id), { verkocht });
 // Meteen tonen en steeds van de laatste stand vertrekken, anders gaat er bij snel tikken een keuze verloren.
-export const zetTop5 = (spellen) => { zet({ top5: { ...D.top5, [ikId()]: spellen } }); return setDoc(R('top5', ikId()), { spellen }); };
+let top5Bezig = 0;
+export async function zetTop5(spellen) {
+  const u = ikId(), vorig = D.top5[u]; top5Bezig++;
+  zet({ top5: { ...D.top5, [u]: spellen } });
+  try { await setDoc(R('top5', u), { spellen }); } catch (e) { if (ikId() === u) zet({ top5: { ...D.top5, [u]: vorig || [] } }); throw e; } finally { top5Bezig--; }
+}
 export const wisselTop5 = (id) => { const t = D.top5[ikId()] || []; return t.includes(id) ? zetTop5(t.filter((x) => x !== id)) : t.length < 5 ? zetTop5([...t, id]) : Promise.resolve(); };
 
 // ---------- beheer ----------

@@ -13,6 +13,8 @@ a { color: #1e7090; }
 .fotoknop:focus-within { outline: 3px solid #2b6cb0; outline-offset: 2px; }
 .hout { background: #d3bda9 url('./beeld/hout.webp') top center / 780px auto repeat; }
 .hex { overflow: hidden; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.doos { flex: none; display: grid; grid-template: 100% / 100%; place-items: center; }
+.doos img { max-width: 100%; max-height: 100%; display: block; border-radius: 4px; box-shadow: 0 1px 4px rgba(50, 30, 20, 0.35); }
 .sleep { cursor: grab; touch-action: none; user-select: none; }
 .sleep:active { cursor: grabbing; }
 .hex.tekst { position: absolute; width: 136px; height: 118px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: 'Londrina Solid', Impact, sans-serif; line-height: 1; text-transform: uppercase; }

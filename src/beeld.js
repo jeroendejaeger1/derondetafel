@@ -1,6 +1,8 @@
 const B = import.meta.glob('./beeld/**/*.webp', { eager: true, query: '?url', import: 'default' });
 export const beeld = (naam) => B[`./beeld/${naam}.webp`];
-export const spelbeeld = (id) => B[`./beeld/spel/${id}.webp`] || '';
+// doos/ = de hele voorkant van de doos, spel/ = een oudere, kleine tekening. De doos gaat voor.
+export const doosbeeld = (id) => B[`./beeld/doos/${id}.webp`] || '';
+export const spelbeeld = (id) => doosbeeld(id) || B[`./beeld/spel/${id}.webp`] || '';
 // De naam wordt bij het lid bewaard: nooit hernoemen of weghalen, enkel bijvoegen.
 export const PIONNEN = {
   Klassiek: ['ridder', 'tovenaar', 'piraat', 'ontdekker', 'koning', 'bril', 'sjaal', 'koptelefoon', 'bloemen', 'detective', 'astronaut', 'kok'],

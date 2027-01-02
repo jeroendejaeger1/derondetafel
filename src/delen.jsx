@@ -21,6 +21,10 @@ export function PionKeuze({ gekozen, kies, bleek }) {
 // Spelbeeld in een zeshoek, met de uitsnede die in het beheer gekozen is.
 const snitStijl = ({ x, y, z }) => `width: 100%; height: 100%; object-fit: cover; display: block; object-position: ${x}% ${y}%; transform-origin: ${x}% ${y}%; transform: scale(${z})`;
 export const SpelImg = ({ src, snit = X.snitVan(src) }) => <img src={src} alt="" draggable={false} style={snitStijl(snit)} />;
+// Spel in een lijst: de hele doos als we die hebben, anders de tekening of een letter in een zeshoek.
+export const SpelVak = ({ g, b, px }) => (g.doos
+  ? <span aria-hidden="true" class="doos" style={`width: ${b}px; height: ${b}px`}><img src={g.beeld} alt="" loading="lazy" draggable={false} /></span>
+  : <span class="hex" aria-hidden="true" style={`width: ${b}px; height: ${Math.round(b * 118 / 136)}px; flex: none; display: grid; place-items: center; font-size: ${px}px; font-family: 'Londrina Solid', Impact, sans-serif; color: #ffffff; background: ${g.kleur}`}>{g.beeld && <SpelImg src={g.beeld} />}{g.letter}</span>);
 // Slepen verschuift het beeld, scrollen of de schuifbalk zoomt. De zeshoek blijft altijd gevuld.
 const perk = (v, a, b) => Math.min(b, Math.max(a, v));
 export const ZOOM = 4;

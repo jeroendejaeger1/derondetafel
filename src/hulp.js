@@ -19,10 +19,10 @@ export const aantalAvond = (n) => n + (n === 1 ? ' avond' : ' avonden');
 
 // Spelgegevens die het scherm nodig heeft.
 const KLEUR = ['#c0305a', '#1e7090', '#a8500f', '#3f7a55', '#5c3a26'];
-export const verrijk = (spelbeeld) => (g, i) => {
+export const verrijk = (spelbeeld, doosbeeld) => (g, i) => {
   const beeld = spelbeeld(g.id);
   return {
-    ...g, uit: g.uit || [], beeld, kleur: KLEUR[i % 5],
+    ...g, uit: g.uit || [], beeld, doos: !!doosbeeld(g.id), kleur: KLEUR[i % 5],
     letter: beeld ? '' : (g.naam.replace(/^(The|De|El|Het) /, '')[0] || '?').toUpperCase(),
     info: (g.min === g.max ? g.min : g.min + ' tot ' + g.max) + ' spelers' + (g.lang ? ', ' + (g.kort && g.kort < g.lang ? g.kort + ' tot ' : '') + g.lang + ' min' : '')
   };

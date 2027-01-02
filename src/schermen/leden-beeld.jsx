@@ -1,5 +1,5 @@
 import { beeld } from '../beeld.js';
-import { ZesMidden, SpelImg, PionKeuze, Gezicht } from '../delen.jsx';
+import { ZesMidden, SpelImg, SpelVak, PionKeuze, Gezicht } from '../delen.jsx';
 
 export const StartV = ($) => <>
 <section style="padding: 0 0 22px; display: flex; flex-direction: column; gap: 14px">
@@ -26,7 +26,7 @@ export const StartV = ($) => <>
 <h2 style="font-size: 28px">Spellen in de kijker</h2>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
 {$.kijker.map((g) => <>
-<button type="button" onClick={g.open} style="border: 0; padding: 0; background: none; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="hex" aria-hidden="true" style={`width: 108px; height: 94px; display: grid; place-items: center; font-size: 52px; font-family: 'Londrina Solid', Impact, sans-serif; color: #ffffff; background: ${g.kleur}`}>{g.beeld && <><SpelImg src={g.beeld} /></>}{g.letter}</span><span style="font-weight: 600">{g.naam}</span></button>
+<button type="button" onClick={g.open} style="border: 0; padding: 0; background: none; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px"><SpelVak g={g} b={108} px={52} /><span style="font-weight: 600">{g.naam}</span></button>
 </>)}
 </div>
 </section>}
@@ -67,7 +67,7 @@ export const SpellenV = ($) => <>
 {$.filters.map((f) => <><button type="button" onClick={f.kies} aria-pressed={f.aan} style={`min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--k); background: ${f.bg}; color: ${f.fg}; font-weight: 500`}>{f.label}</button></>)}
 </div>
 {$.lijst.map((g) => <>
-<button type="button" onClick={g.open} style="display: flex; gap: 14px; align-items: center; text-align: left; border: 0; background: none; padding: 0; min-height: 60px"><span class="hex" aria-hidden="true" style={`width: 64px; height: 56px; flex: none; display: grid; place-items: center; font-size: 30px; font-family: 'Londrina Solid', Impact, sans-serif; color: #ffffff; background: ${g.kleur}`}>{g.beeld && <><SpelImg src={g.beeld} /></>}{g.letter}</span><span style="display: flex; flex-direction: column"><strong style="font-size: 17px">{g.naam}</strong><span style="color: #5b4a40">{g.info}</span></span></button>
+<button type="button" onClick={g.open} style="display: flex; gap: 14px; align-items: center; text-align: left; border: 0; background: none; padding: 0; min-height: 60px"><SpelVak g={g} b={64} px={30} /><span style="display: flex; flex-direction: column"><strong style="font-size: 17px">{g.naam}</strong><span style="color: #5b4a40">{g.info}</span></span></button>
 </>)}
 {$.leeg && <><div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 8px 0"><img src={beeld("tafereel-zoeken")} alt="" style="width: 230px; height: auto; display: block" /><p>Geen spel gevonden. Probeer een andere naam of filter.</p></div></>}
 </>}
@@ -138,14 +138,14 @@ export const BerichtenV = ($) => <>
 export const DetailV = ($) => <>
 <section style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
 <button type="button" onClick={$.terug} style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: 2px solid var(--k); border-radius: 12px; background: #ffffff; font-weight: 600">Terug naar de lijst</button>
-<div class="hex" aria-hidden="true" style={`width: 240px; height: 208px; align-self: center; display: grid; place-items: center; font-size: 130px; font-family: 'Londrina Solid', Impact, sans-serif; color: #ffffff; background: ${$.d.kleur}`}>{$.d.beeld && <><SpelImg src={$.d.beeld} /></>}{$.d.letter}</div>
+<div style="align-self: center"><SpelVak g={$.d} b={240} px={130} /></div>
 <h1 style="font-size: 34px; line-height: 1.05">{$.d.naam}</h1>
 <p style="font-size: 18px">{$.d.info}</p>
 {$.d.uitbr && <><p>{$.d.uitbr}</p></>}
 {$.d.fav && <><p style="padding: 10px 14px; border-radius: 12px; background: #e2eff3; font-weight: 700">{$.d.fav}</p></>}
 <button type="button" onClick={$.logDit} style="min-height: 52px; border: 0; border-radius: 12px; background: var(--k); color: #ffffff; font-weight: 700; font-size: 17px">Log een partij</button>
 <h2 style="font-size: 27px; margin-top: 6px">Lijkt op, uit onze lijst</h2>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">{$.lijktOp.map((g) => <><button type="button" onClick={g.open} style="border: 0; padding: 0; background: none; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px"><span class="hex" aria-hidden="true" style={`width: 97px; height: 84px; display: grid; place-items: center; font-size: 42px; color: #ffffff; font-family: 'Londrina Solid', Impact, sans-serif; background: ${g.kleur}`}>{g.beeld && <><SpelImg src={g.beeld} /></>}{g.letter}</span><strong>{g.naam}</strong></button></>)}</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">{$.lijktOp.map((g) => <><button type="button" onClick={g.open} style="border: 0; padding: 0; background: none; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px"><SpelVak g={g} b={97} px={42} /><strong>{g.naam}</strong></button></>)}</div>
 </section>
 </>;
 

@@ -1,4 +1,4 @@
-import { SpelImg, ActiviteitVorm } from '../delen.jsx';
+import { SpelVak, ActiviteitVorm } from '../delen.jsx';
 import { Gezicht } from '../delen.jsx';
 
 export const BestuurV = ($) => <>
@@ -77,7 +77,7 @@ export const BTopV = ($) => <>
 <p role="status" style="margin-top: -8px">{$.bTopMeld} Tik een gekozen spel nog eens aan om het te wissen.</p>
 <label for="btz" style="font-weight: 600">Blader door de lijst of zoek een spel</label><input id="btz" type="search" class="veld" value={$.btz} onInput={$.btzW} style="margin-top: -8px" />
 <div style="display: flex; flex-wrap: wrap; gap: 8px">{$.bTopFilters.map((f) => <button type="button" onClick={f.kies} aria-pressed={f.aan} style={`min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--k); background: ${f.bg}; color: ${f.fg}; font-weight: 500`}>{f.label}</button>)}</div>
-{$.bTopKeuze.map((g) => <button key={g.id} type="button" onClick={g.kies} disabled={g.vol} aria-pressed={g.gekozen} style="display: flex; gap: 14px; align-items: center; text-align: left; border: 0; background: none; padding: 0; min-height: 60px"><span class="hex" aria-hidden="true" style={`width: 64px; height: 56px; flex: none; display: grid; place-items: center; font-size: 30px; font-family: 'Londrina Solid', Impact, sans-serif; color: #ffffff; background: ${g.kleur}`}>{g.beeld && <SpelImg src={g.beeld} />}{g.letter}</span><span style="display: flex; flex-direction: column; flex: 1"><strong style="font-size: 17px">{g.naam}</strong><span style="color: #5b4a40">{g.info}</span></span><span style={`flex: none; padding: 6px 12px; border-radius: 16px; font-weight: 600; border: 2px solid ${g.gekozen ? '#c0305a' : 'var(--k)'}; background: ${g.gekozen ? '#c0305a' : '#ffffff'}; color: ${g.gekozen ? '#ffffff' : 'inherit'}; ${g.vol ? 'visibility: hidden' : ''}`}>{g.label}</span></button>)}
+{$.bTopKeuze.map((g) => <button key={g.id} type="button" onClick={g.kies} disabled={g.vol} aria-pressed={g.gekozen} style="display: flex; gap: 14px; align-items: center; text-align: left; border: 0; background: none; padding: 0; min-height: 60px"><SpelVak g={g} b={64} px={30} /><span style="display: flex; flex-direction: column; flex: 1"><strong style="font-size: 17px">{g.naam}</strong><span style="color: #5b4a40">{g.info}</span></span><span style={`flex: none; padding: 6px 12px; border-radius: 16px; font-weight: 600; border: 2px solid ${g.gekozen ? '#c0305a' : 'var(--k)'}; background: ${g.gekozen ? '#c0305a' : '#ffffff'}; color: ${g.gekozen ? '#ffffff' : 'inherit'}; ${g.vol ? 'visibility: hidden' : ''}`}>{g.label}</span></button>)}
 {!$.bTopKeuze.length && <p>Geen spel gevonden. Probeer een andere naam of filter.</p>}
 </section>
 </>;
