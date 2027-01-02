@@ -98,6 +98,10 @@ export const BestV = ($) => <>
 <section style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <h2 style="font-size: 28px; margin-bottom: 6px">Wat kan het bestuur?</h2>
 {$.rechten.map((b) => <><button type="button" role="switch" onClick={b.kies} aria-checked={b.aan} style="min-height: 52px; border: 0; border-bottom: 1px solid #d8e3e6; background: none; display: flex; justify-content: space-between; align-items: center; padding: 0; text-align: left"><strong>{b.naam}</strong><span aria-hidden="true" style={`width: 52px; height: 30px; border-radius: 15px; box-sizing: border-box; padding: 3px; display: flex; justify-content: ${b.kant}; background: ${b.bg}`}><span style="width: 24px; height: 24px; border-radius: 12px; background: #ffffff"></span></span></button></>)}
+<h2 style="font-size: 28px; margin: 26px 0 0">Volgorde op de gsm</h2>
+<p>Zo staan de onderdelen onder elkaar bij Bestuur. Verplaats ze met de pijlen.</p>
+{$.volgorde.map((o) => <div key={o.id} style="min-height: 56px; border-bottom: 1px solid #d8e3e6; display: flex; align-items: center; gap: 12px"><img src={o.icon} alt="" style="width: 28px; height: 28px; object-fit: contain" /><div style="flex: 1; min-width: 0"><strong>{o.naam}</strong>{o.uit && <p style="color: #5b4a40">Staat uit voor het bestuur</p>}</div><button type="button" class="rand" onClick={o.op} disabled={o.eerste} aria-label={o.naam + ' hoger'} style="width: 46px; padding: 0">↑</button><button type="button" class="rand" onClick={o.neer} disabled={o.laatste} aria-label={o.naam + ' lager'} style="width: 46px; padding: 0">↓</button></div>)}
+{$.volgordeReset && <button type="button" class="link" onClick={$.volgordeReset}>Zet de standaardvolgorde terug</button>}
 </section>
 </div>
 </>;

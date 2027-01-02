@@ -22,7 +22,7 @@ export function verschil() {
     app: enkelApp.map((g) => ({ id: g.id, naam: g.naam }))
   };
 }
-export const SPELTAAK = () => { const n = verschil().n; return ['b-sp', 'spellen', 'Spelbeheer', n ? `${n} ${n === 1 ? 'verschil' : 'verschillen'} met BoardGameGeek` : 'Welke spellen hebben we?', 'loep']; };
+export const spelInfo = () => { const n = verschil().n; return n ? `${n} ${n === 1 ? 'verschil' : 'verschillen'} met BoardGameGeek` : 'Welke spellen hebben we?'; };
 
 const getallen = () => ({ naam: (U.spN || '').trim(), min: +U.spMin, max: +U.spMax, kort: +U.spKort, lang: +(U.spLang || U.spKort) });
 const fout = (o, id) => (!o.naam ? 'Vul de naam in.' : X.kentNaam(o.naam, id) ? o.naam + ' staat al in de lijst.' : !(o.min > 0) || !(o.max >= o.min) ? 'Kijk het aantal spelers na.' : !(o.kort > 0) || !(o.lang >= o.kort) ? 'Kijk de speelduur na.' : '');

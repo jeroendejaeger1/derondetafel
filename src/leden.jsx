@@ -7,8 +7,8 @@ import { gezicht, Installeren, isApp } from './delen.jsx';
 import * as H from './hulp.js';
 import * as L from './schermen/leden-beeld.jsx';
 import * as B from './schermen/bestuur-beeld.jsx';
-import { spelbeheer, inKijker, SPELTAAK, SPVIEW } from './spelbeheer.jsx';
-import { uitleg, UITTAAK, UitlegV, wieLegtUit } from './uitleg.jsx';
+import { spelbeheer, inKijker, spelInfo, SPVIEW } from './spelbeheer.jsx';
+import { uitleg, uitInfo, UitlegV, wieLegtUit } from './uitleg.jsx';
 
 const k = 'var(--k)', INKT = '#2e1c12';
 const aan = (v) => ({ aan: v, bg: v ? k : '#ffffff', fg: v ? '#ffffff' : INKT });
@@ -105,6 +105,11 @@ function leden() {
   };
 }
 
+// Onderdelen van het bestuur: [recht, naam, icoon] in de standaardvolgorde. In het beheer kies je een andere.
+const ONDERDEEL = [['tafel', 'Wat ligt op tafel?', 'dobbelsteen'], ['komst', 'Wie komt er?', 'pionnen'], ['berichten', 'Bericht sturen', 'tekstballon'], ['agenda', 'Activiteit toevoegen', 'kalender'], ['tweedehands', '2dehands', 'prijskaart'], ['spellen', 'Spelbeheer', 'loep'], ['uitleg', 'Wie kan wat uitleggen?', 'pionnen'], ['top5', 'Mijn top 5', 'hart'], ['populariteit', 'Populariteit', 'trofee']];
+// Een onderdeel dat later bijkomt, staat nog niet in de gekozen volgorde en komt achteraan.
+export const onderdelen = () => { const v = (X.D.inst && X.D.inst.volgorde) || [], plek = (o) => (v.includes(o[0]) ? v.indexOf(o[0]) : v.length + ONDERDEEL.indexOf(o)); return ONDERDEEL.slice().sort((a, b) => plek(a) - plek(b)); };
+
 function bestuur() {
   const { D } = X, u = X.ikId(), v = X.volgende(), av = X.speelavond(), op = av ? X.opTafel(av.id) : {};
   const alle = (v && D.alleKomst[v.id]) || [], tl = {};
@@ -115,12 +120,12 @@ function bestuur() {
   const top = D.top5[u] || [], meest = U.meest !== false, opAvond = U.maat !== 'keer', max = Math.max(1, ...Object.values(pop).map((x) => (opAvond ? x.a : x.k)));
   const M = (g) => (opAvond ? [P(g.id).a, P(g.id).k] : [P(g.id).k, P(g.id).a]);
   const koop = Object.values(D.tweede).filter((t) => !t.verkocht && X.SPEL(t.id));
-  const TAAK = [['b-ed', 'tafel', 'Wat ligt op tafel?', 'Noteer tijdens de clubavond', 'dobbelsteen'], ['b-kom', 'komst', 'Wie komt er?', 'En wat spelen ze graag', 'pionnen'], ['b-msg', 'berichten', 'Bericht sturen', 'Naar alle leden', 'tekstballon'], ['b-ag', 'agenda', 'Activiteit toevoegen', 'Met affiche of flyer', 'kalender'], ['b-tw', 'tweedehands', '2dehands', koop.length + ' spellen te koop', 'prijskaart'], SPELTAAK(), UITTAAK(), ['b-top', 'top5', 'Mijn top 5', top.length + ' van 5 gekozen', 'hart'], ['b-pop', 'populariteit', 'Populariteit', 'Wat ligt vaak op tafel?', 'trofee']];
+  const TAAK = { tafel: ['b-ed', 'Noteer tijdens de clubavond'], komst: ['b-kom', 'En wat spelen ze graag'], berichten: ['b-msg', 'Naar alle leden'], agenda: ['b-ag', 'Met affiche of flyer'], tweedehands: ['b-tw', koop.length + ' spellen te koop'], spellen: ['b-sp', spelInfo()], uitleg: ['b-uit', uitInfo()], top5: ['b-top', top.length + ' van 5 gekozen'], populariteit: ['b-pop', 'Wat ligt vaak op tafel?'] };
   return {
     naarBestuur: () => ga('bestuur'), aantalSpellen: X.aanbod().length, jaar: jaar(),
     bVolgende: v ? `Volgende spelavond: ${H.datumLang(v.datum)}.` : 'Er staat nog geen spelavond in de agenda.', bDatum: v ? H.datumKort(v.datum) : 'de volgende spelavond',
     bAvond: !av ? 'Er staat nog geen spelavond in de agenda.' : av.datum === H.clubdag() ? `${av.titel} van vandaag` : `Vandaag is er geen clubavond. Je noteert nu voor ${H.datumLang(av.datum)}.`,
-    taken: TAAK.filter((t) => X.mag(t[1])).map((t) => ({ naam: t[2], info: t[3], icon: beeld(`icoon-${t[4]}-bruin`), ga: () => ga(t[0], { bz: '', bNoot: '', bMeld: '', bTwMeld: '' }) })),
+    taken: onderdelen().filter(([r]) => X.mag(r)).map(([r, naam, icoon]) => ({ naam, info: TAAK[r][1], icon: beeld(`icoon-${icoon}-bruin`), ga: () => ga(TAAK[r][0], { bz: '', bNoot: '', bMeld: '', bTwMeld: '' }) })),
     bAantal: Object.values(op).filter((x) => x.n > 0).length, bKomen: alle.length,
     gevraagd: gevraagd(tl), komers: alle.map((x) => ({ naam: X.naamVan(x.id), ...gezicht(x.id), info: x.spel ? 'Speelt graag ' + X.spelnaam(x.spel) : x.keuze === 'geen' ? 'Geen specifieke voorkeur' : 'Koos nog geen spel' })).sort(naam),
     bz: U.bz || '', bzW: veld('bz'), bNoot: U.bNoot, bLeeg: !gevonden.length, bHeeft: ligt.length > 0, bNogHeeft: nog.length > 0,

@@ -14,7 +14,7 @@ export const wieLegtUit = (id) => {
   if (!X.mag('uitleg') || !Object.values(X.D.uitleg).some((l) => l.length)) return '';
   const n = namen(id); return n.length ? 'Uitleg door: ' + som(n) : 'Nog niemand kan dit uitleggen';
 };
-export const UITTAAK = () => { const n = eigen().length; return ['b-uit', 'uitleg', 'Wie kan wat uitleggen?', n ? `Jij kunt ${n} ${n === 1 ? 'spel' : 'spellen'} uitleggen` : 'Duid jouw spellen aan', 'pionnen']; };
+export const uitInfo = () => { const n = eigen().length; return n ? `Jij kunt ${n} ${n === 1 ? 'spel' : 'spellen'} uitleggen` : 'Duid jouw spellen aan'; };
 
 export function uitleg() {
   const { D } = X, alles = X.aanbod(), mijn = new Set(D.uitleg[X.ikId()] || []), stand = U.uitS || 'mijn', F = U.uitF || 'Alle', telt = (id) => X.uitleggers(id).length;

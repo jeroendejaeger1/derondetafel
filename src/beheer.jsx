@@ -4,7 +4,7 @@ import * as X from './data.js';
 import { U, set, veld, doe, zeker } from './ui.js';
 import { beeld, verklein } from './beeld.js';
 import { gezicht } from './delen.jsx';
-import { gevraagd, prijsW, stuur } from './leden.jsx';
+import { gevraagd, prijsW, stuur, onderdelen } from './leden.jsx';
 import { LIJST, VERKOOP, AGENDA } from './start.js';
 import { verschil, inKijker } from './spelbeheer.jsx';
 import * as H from './hulp.js';
@@ -88,6 +88,10 @@ function gegevens() {
     mailBij: () => { const m = (U.mail || '').trim().toLowerCase(); if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(m)) set({ mailMeld: 'Vul een geldig mailadres in.' }); else if (D.bestuur.includes(m)) set({ mailMeld: 'Dit adres staat al in de lijst.' }); else doe(() => X.zetBestuur(m), () => set({ mail: '', mailMeld: m + ' is toegevoegd.' })); },
     hoofd: D.hoofd, oudeRegels: D.hoofd && D.oudeRegels, kijkOpnieuw: () => X.kijkBeheer(),
     mails: D.bestuur.map((m) => { const u = uidVan(m), bh = D.beheerders.includes(m), zelf = m === (D.user.email || '').toLowerCase(); return { mail: m, beheer: bh || (zelf && D.hoofd), vinkje: D.hoofd && !zelf, magWeg: D.hoofd || !bh, vast: D.oudeRegels, kies: () => doe(() => X.zetBeheerder(m, !bh), () => set({ mailMeld: m + (bh ? ' is geen beheerder meer.' : ' is nu ook beheerder.') })), info: u ? X.lidVan(u).naam + ', al aangemeld' : 'Nog niet aangemeld', wegL: m + ' verwijderen', weg: () => doe(() => X.wisBestuur(m), () => set({ mailMeld: m + ' is verwijderd.' })) }; }),
+    volgorde: onderdelen().map(([r, naam, icoon], i, l) => {
+      const schuif = (n) => () => { const v = onderdelen().map((o) => o[0]), j = v.indexOf(r); if (j + n < 0 || j + n >= v.length) return; v.splice(j + n, 0, v.splice(j, 1)[0]); doe(() => X.bewaarInst({ volgorde: v })); };
+      return { id: r, nr: i + 1, naam, icon: beeld(`icoon-${icoon}-bruin`), uit: (inst.rechtenUit || []).includes(r), op: schuif(-1), neer: schuif(1), eerste: !i, laatste: i === l.length - 1 };
+    }), volgordeReset: (inst.volgorde || []).length > 0 && (() => doe(() => X.bewaarInst({ volgorde: [] }))),
     rechten: RECHTEN.map(([r, t]) => ({ naam: t, ...schakel(!(inst.rechtenUit || []).includes(r)), kies: () => doe(() => X.bewaarInst({ rechtenUit: wissel(inst.rechtenUit || [], r) })) })),
     leden: Object.entries(D.leden).filter(([, l]) => l.sinds).sort((a, b) => a[1].naam.localeCompare(b[1].naam)).map(([u, l]) => {
       const m = D.mails[u], b = D.bestuur.includes(m), ik = u === X.ikId(), bh = D.beheerders.includes(m), f = zeker('f' + u, 'Haal foto weg', () => doe(() => X.wisFoto(u))), z = zeker('z' + u, l.geblokkeerd ? 'Deblokkeer' : 'Blokkeer', () => doe(() => X.blokkeer(u, !l.geblokkeerd)));
