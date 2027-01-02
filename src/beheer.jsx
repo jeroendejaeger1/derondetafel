@@ -57,7 +57,7 @@ function gegevens() {
   const max = Math.max(1, ...alles.map((g) => M(g)[0])), rang = (r) => (a, b) => r * (M(b)[0] - M(a)[0] || M(b)[1] - M(a)[1]) || naam(a, b), top = alles.slice().sort(rang(1))[0];
   const sc = {}; (D.allePartijen || []).forEach((p) => { (sc[p.spel] = sc[p.spel] || []).push(p.score); });
   const score = (id) => (sc[id] ? `, score ${(sc[id].reduce((a, b) => a + b, 0) / sc[id].length).toLocaleString('nl-BE', { maximumFractionDigits: 1 })} op 10` : '');
-  const uidVan = (m) => Object.keys(D.mails).find((u) => D.mails[u] === m), kijker = (inst.kijker || []).filter((id) => X.SPEL(id));
+  const uidVan = (m) => Object.keys(D.mails).find((u) => D.mails[u] === m), kijker = X.kijker();
   const perLid = {}; (D.allePartijen || []).forEach((p) => p.spelers.forEach((u) => { perLid[u] = (perLid[u] || 0) + 1; }));
   const bewerk = D.agenda.find((a) => a.id === U.bewerkId);
   const gevonden = zk(U.zoek).sort((a, b) => (n(b.id) > 0) - (n(a.id) > 0) || P(b.id).k - P(a.id).k || naam(a, b));
@@ -98,7 +98,7 @@ function gegevens() {
     blokken: BLOKKEN.map(([b, t]) => ({ naam: t, ...schakel(X.toont(b)), kies: () => doe(() => X.bewaarInst({ blokkenUit: wissel(inst.blokkenUit || [], b) })) })), zichtbaar: BLOKKEN.filter(([b]) => X.toont(b)).map((b) => b[1]),
     zesAantal: X.aanbod().filter((g) => X.zesBeeld(g.id)).length,
     kijkerNamen: kijker.length ? kijker.map(X.spelnaam).join(', ') : 'nog geen', meer: U.alleSpellen ? 0 : lijst.length - 25, toonAlle: () => set({ alleSpellen: true }),
-    lijst: lijst.slice(0, U.alleSpellen ? undefined : 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.spelWeg(g.id))), x = kijker.includes(g.id); return { id: g.id, naam: g.naam, info: g.info, beeld: g.beeld, doos: g.doos, zes: !!X.zesBeeld(g.id), pas: () => snit.open(g.id), zesKlik: () => (X.zesBeeld(g.id) ? doe(() => X.zetZes(g.id, false)) : snit.open(g.id)), kijk: x, kijker: () => (x || kijker.length < 3) && doe(() => X.bewaarInst({ kijker: wissel(kijker, g.id) })), weg: z.tik, wegL: z.tekst }; }),
+    lijst: lijst.slice(0, U.alleSpellen ? undefined : 25).map((g) => { const z = zeker('g' + g.id, 'Verwijder', () => doe(() => X.spelWeg(g.id))), x = kijker.includes(g.id); return { id: g.id, naam: g.naam, info: g.info, beeld: g.beeld, doos: g.doos, zes: !!X.zesBeeld(g.id), pas: () => snit.open(g.id), zesKlik: () => (X.zesBeeld(g.id) ? doe(() => X.zetZes(g.id, false)) : snit.open(g.id)), kijk: x, kijker: () => (x || kijker.length < X.MAXKIJK) && doe(() => X.wisselKijker(g.id)), weg: z.tik, wegL: z.tekst }; }),
     kiesCsv: async (e) => { const f = await lees(e); if (!f) return; try { const l = H.leesCollectie(await f.text()), n = H.bggSamen(D.spellen, D.weg, X.bggLijst(), l); set({ csvMeld: '', csv: { l, tekst: `${l.length} spellen in het bestand. ${n.nieuw.length} nieuw, ${n.bij} met nieuwe gegevens.`, nieuw: n.nieuw.map((g) => g.naam).join(', ') } }); } catch { set({ csv: null, csvMeld: 'Dit lijkt geen collectiebestand van BoardGameGeek.' }); } },
     csv: U.csv, csvNee: () => set({ csv: null }), csvJa: () => doe(() => X.neemBggOver(U.csv.l), () => set({ csv: null, csvMeld: 'De spellenlijst is bijgewerkt.' })), csvMeld: U.csvMeld,
     verschil: verschil(),

@@ -270,11 +270,22 @@ export const wisselTop5 = (id) => { const t = D.top5[ikId()] || []; return t.inc
 // ---------- spelbeheer ----------
 // De lijst staat in één document. Alles gaat via een transactie, zodat twee bestuursleden elkaars werk niet overschrijven.
 // vast = in de app aangepast, BoardGameGeek blijft er dan af. weg = in de app verwijderd, komt niet vanzelf terug.
-const kaal = ({ id, naam, min, max, kort, lang, w, uit, vast, foto }) => ({ id, naam, min, max, kort, lang, w: w ?? 2, uit: uit || [], ...(vast ? { vast: true } : {}), ...(foto ? { foto } : {}) });
+const kaal = ({ id, naam, min, max, kort, lang, w, uit, vast, foto, kijk }) => ({ id, naam, min, max, kort, lang, w: w ?? 2, uit: uit || [], ...(vast ? { vast: true } : {}), ...(foto ? { foto } : {}), ...(kijk === undefined ? {} : { kijk }) });
 const opLijst = (f) => runTransaction(db, async (t) => {
   const s = await t.get(R('club', 'spellen')), o = s.exists() ? s.data() : {}, weg = o.weg || [], n = f(o.lijst || [], weg);
   t.set(R('club', 'spellen'), { lijst: sorteer(n.lijst).map(kaal), weg: (n.weg || weg).map(kaal) });
   return n;
+});
+// In de kijker: bij het spel zelf bewaard (tijdstip, of 0 voor niet), zodat het hele bestuur het kan kiezen.
+// Spellen zonder dat veld volgen de oude keuze uit de instellingen.
+export const MAXKIJK = 3;
+const kijkTijd = (g) => g.kijk ?? ((D.inst && D.inst.kijker) || []).indexOf(g.id) + 1;
+const inKijker = (l) => l.filter((g) => kijkTijd(g) > 0).sort((a, b) => kijkTijd(a) - kijkTijd(b));
+export const kijker = () => inKijker(aanbod()).slice(0, MAXKIJK).map((g) => g.id);
+export const wisselKijker = (id) => opLijst((l) => {
+  const verkocht = (g) => D.tweede[g.id] && D.tweede[g.id].verkocht, nu = inKijker(l.filter((g) => !verkocht(g))).map((g) => g.id), aan = nu.includes(id);
+  if (!aan && nu.length >= MAXKIJK) return { lijst: l, vol: true };
+  return { lijst: l.map((g) => (g.id === id ? { ...g, kijk: aan ? 0 : Date.now() } : g)) };
 });
 // Zonder eerdere import is de startlijst wat BoardGameGeek ons het laatst gaf.
 export const bggLijst = () => (D.bgg ? D.bgg.lijst : LIJST);

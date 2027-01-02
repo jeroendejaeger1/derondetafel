@@ -33,7 +33,7 @@ const een = (werk, na) => { if (U.spBezig) return; set({ spBezig: true }); doe(w
 
 export function spelbeheer() {
   const { D } = X, alles = X.aanbod(), F = U.spF || 'Alle', g = X.SPEL(U.spId), kg = (g && D.kast[g.id]) || {};
-  const filters = { Alle: () => true, 'Niet compleet': (x) => staat(x.id) === 'onvolledig', Kwijt: (x) => staat(x.id) === 'kwijt', '2dehands': (x) => !!D.tweede[x.id] };
+  const kijk = X.kijker(), filters = { Alle: () => true, 'In de kijker': (x) => kijk.includes(x.id), 'Niet compleet': (x) => staat(x.id) === 'onvolledig', Kwijt: (x) => staat(x.id) === 'kwijt', '2dehands': (x) => !!D.tweede[x.id] };
   const t = D.telling, gz = (t && t.gezien) || {}, gezien = alles.filter((x) => gz[x.id]), rest = alles.filter((x) => !gz[x.id]), toonGezien = !!U.telGezien;
   const weg = g && zeker('sp' + g.id, 'Haal uit onze lijst', () => doe(() => X.spelWeg(g.id), () => ga('b-sp', { spMeld: g.naam + ' is uit de lijst gehaald.', spWeg: g.id })));
   const klaar = zeker('telklaar', 'Sluit de telling af', () => doe(X.sluitTelling, () => set({ telToon: false })));
@@ -44,6 +44,7 @@ export function spelbeheer() {
     z: U.spZ || '', zW: veld('spZ'), nieuw: naar('b-spn', LEEG), tel: naar('b-tel'), naarVerschil: naar('b-bgg'), terug: naar('b-sp'), naarBestuur: naar('bestuur'),
     telInfo: t && !t.klaar ? `Bezig: ${gezien.length} van ${alles.length} gezien` : t ? 'Laatst geteld op ' + dagVan(t.klaar) : 'Nog nooit geteld',
     filters: Object.keys(filters).map((f) => ({ label: f + (f === 'Alle' ? '' : ' ' + alles.filter(filters[f]).length), aan: f === F, kies: () => set({ spF: f }) })),
+    kijkUitleg: F === 'In de kijker' ? 'Deze spellen zien leden op de startpagina. Je kunt er drie kiezen: open een spel en tik op "Zet in de kijker".' : '',
     lijst: alles.filter(filters[F]).filter((x) => H.bevat(x.naam, U.spZ || '')).map((x) => ({ g: x, label: STAAT[staat(x.id)], noot: (D.kast[x.id] || {}).noot, koop: !!D.tweede[x.id], open: naar('b-sp1', { spId: x.id, spNoot: undefined, spPas: false }) })),
     // één spel
     g, staten: ['', 'onvolledig', 'kwijt'].map((s) => ({ naam: s ? STAAT[s][0] : 'In de kast', aan: (kg.staat || '') === s, kies: () => doe(() => X.zetKast(g.id, { staat: s })) })),
@@ -53,6 +54,8 @@ export function spelbeheer() {
     pas: U.spPas, pasOpen: () => set({ ...LEEG, spPas: true, spN: g.naam, spMin: '' + g.min, spMax: '' + g.max, spKort: '' + (g.kort || g.lang), spLang: '' + g.lang }), pasDicht: () => set(LEEG),
     pasOk: () => { const o = getallen(), f = fout(o, g.id); if (f) return set({ spMeld: f }); een(() => X.spelWijzig(g.id, o, U.spFoto), () => set({ ...LEEG, spMeld: 'Bewaard. Leden zien het meteen.' })); },
     koopKan: g && X.mag('tweedehands'), koop: g && !!D.tweede[g.id], koopTik: () => (D.tweede[g.id] ? doe(() => X.nietTeKoop(g.id), () => set({ spMeld: g.naam + ' staat niet meer te koop.' })) : doe(() => X.teKoop(g.id), () => set({ spMeld: g.naam + ' staat te koop. Vul de prijs in bij 2dehands.' }))),
+    kijk: g && kijk.includes(g.id), kijkVol: g && !kijk.includes(g.id) && kijk.length >= X.MAXKIJK, kijkNamen: kijk.map(X.spelnaam).join(', '),
+    kijkTik: () => { const was = kijk.includes(g.id); een(() => X.wisselKijker(g.id), (n) => set({ spMeld: n.vol ? 'Er staan al drie spellen in de kijker.' : g.naam + (was ? ' staat niet meer in de kijker.' : ' staat in de kijker op de startpagina.') })); },
     weg, legt: g && wieLegtUit(g.id),
     // velden van een spel, nieuw of bestaand
     vorm: { n: U.spN || '', nW: veld('spN'), min: U.spMin || '', minW: veld('spMin'), max: U.spMax || '', maxW: veld('spMax'), kort: U.spKort || '', kortW: veld('spKort'), lang: U.spLang || '', langW: veld('spLang'), foto: U.spFoto, kiesFoto, geenFoto: () => set({ spFoto: '' }), magFoto: !D.kastOud, heeft: g && !!doosbeeld(g.id) },
@@ -102,8 +105,9 @@ const BSpV = ($) => <section style={VAK}>
   {$.wegTerug && <button type="button" class="rand" onClick={$.wegTerug} style="align-self: flex-start">Maak ongedaan</button>}
   <label for="spz" style="font-weight: 600">Zoek in onze {$.aantal} spellen</label><input id="spz" type="search" class="veld" value={$.z} onInput={$.zW} style="margin-top: -8px" />
   <Keuze l={$.filters} />
+  {$.kijkUitleg && <p>{$.kijkUitleg}</p>}
   {$.lijst.map((r) => <button key={r.g.id} type="button" onClick={r.open} style="display: flex; gap: 14px; align-items: center; text-align: left; border: 0; background: none; padding: 0; min-height: 60px"><SpelVak g={r.g} b={64} px={30} /><span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><strong style="font-size: 17px">{r.g.naam}</strong><span style="color: #5b4a40">{r.noot || r.g.info}</span></span>{(r.label || r.koop) && <span style={`flex: none; padding: 4px 10px; border-radius: 14px; font-weight: 700; font-size: 14px; color: #ffffff; background: ${r.label ? r.label[1] : '#1e7090'}`}>{r.label ? r.label[0] : '2dehands'}</span>}</button>)}
-  {!$.lijst.length && <p>Geen spel gevonden.</p>}
+  {!$.lijst.length && !$.kijkUitleg && <p>Geen spel gevonden.</p>}
 </section>;
 
 const BSp1V = ($) => <section style={VAK}>
@@ -117,6 +121,8 @@ const BSp1V = ($) => <section style={VAK}>
         <label class="lab">Opmerking, enkel voor het bestuur<textarea rows="3" maxlength="500" class="veld" value={$.noot} onInput={$.nootW} placeholder="Bijvoorbeeld: twee kaarten ontbreken" style="padding: 12px 14px"></textarea></label>
         {$.nootNieuw && <button type="button" class="vol" onClick={$.nootOk} style="align-self: flex-start">Bewaar opmerking</button>}
         <p style="color: #5b4a40">{$.laatst}</p></>}
+      <button type="button" class={$.kijk ? 'vol groot' : 'rand groot'} onClick={$.kijkTik} aria-pressed={$.kijk} disabled={$.kijkVol || $.bezig}>{$.kijk ? 'Haal uit de kijker' : 'Zet in de kijker'}</button>
+      {$.kijkVol && <p style="color: #5b4a40; margin-top: -6px">Er staan al drie spellen in de kijker: {$.kijkNamen}. Haal er eerst een weg.</p>}
       <button type="button" class="rand groot" onClick={$.pasOpen}>Pas gegevens of foto aan</button>
       {$.koopKan && <button type="button" class="rand groot" onClick={$.koopTik}>{$.koop ? 'Haal uit 2dehands' : 'Zet bij 2dehands'}</button>}
       <button type="button" class="rand groot" onClick={$.weg.tik} style="color: #b02a51; border-color: #b02a51">{$.weg.tekst}</button>
