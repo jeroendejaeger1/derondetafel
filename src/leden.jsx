@@ -3,7 +3,7 @@ import { useEffect } from 'preact/hooks';
 import * as X from './data.js';
 import { U, set, veld, doe, zeker } from './ui.js';
 import { beeld, spelbeeld, verklein } from './beeld.js';
-import { Speld, gezicht, Installeren, isApp } from './delen.jsx';
+import { gezicht, Installeren, isApp } from './delen.jsx';
 import * as H from './hulp.js';
 import * as L from './schermen/leden-beeld.jsx';
 import * as B from './schermen/bestuur-beeld.jsx';
@@ -106,7 +106,7 @@ function leden() {
 }
 
 // Onderdelen van het bestuur: [recht, naam, icoon] in de standaardvolgorde. In het beheer kies je een andere.
-const ONDERDEEL = [['tafel', 'Wat ligt op tafel?', 'dobbelsteen'], ['komst', 'Wie komt er?', 'pionnen'], ['berichten', 'Bericht sturen', 'tekstballon'], ['agenda', 'Activiteit toevoegen', 'kalender'], ['tweedehands', '2dehands', 'prijskaart'], ['spellen', 'Spelbeheer', 'loep'], ['uitleg', 'Wie kan wat uitleggen?', 'pionnen'], ['top5', 'Mijn top 5', 'hart'], ['populariteit', 'Populariteit', 'trofee']];
+const ONDERDEEL = [['tafel', 'Wat ligt op tafel?', 'tafel'], ['komst', 'Wie komt er?', 'hand'], ['berichten', 'Bericht sturen', 'megafoon'], ['agenda', 'Activiteit toevoegen', 'kalenderplus'], ['tweedehands', '2dehands', 'prijskaart'], ['spellen', 'Spelbeheer', 'rek'], ['uitleg', 'Wie kan wat uitleggen?', 'uitleg'], ['top5', 'Mijn top 5', 'hart'], ['populariteit', 'Populariteit', 'trofee']];
 // Een onderdeel dat later bijkomt, staat nog niet in de gekozen volgorde en komt achteraan.
 export const onderdelen = () => { const v = (X.D.inst && X.D.inst.volgorde) || [], plek = (o) => (v.includes(o[0]) ? v.indexOf(o[0]) : v.length + ONDERDEEL.indexOf(o)); return ONDERDEEL.slice().sort((a, b) => plek(a) - plek(b)); };
 
@@ -173,7 +173,7 @@ export function Gsm() {
       <img src={beeld('logo')} alt="De Ronde Tafel" style="height: 84px; width: 57px; object-fit: contain" />
       <div style="display: flex; align-items: center; gap: 10px">
         {best && <span class="kop" style="font-size: 24px; margin-right: 2px">Bestuur</span>}
-        {$.plek && <a href={$.plek.route} target="_blank" rel="noopener" aria-label={`Route naar ${$.plek.naam}`} title={`Route naar ${$.plek.naam}`} class="rond"><Speld /></a>}
+        {$.plek && <a href={$.plek.route} target="_blank" rel="noopener" aria-label={`Route naar ${$.plek.naam}`} title={`Route naar ${$.plek.naam}`} class="rond"><img src={beeld('icoon-speld-bruin')} alt="" style="height: 28px" /></a>}
         <button type="button" onClick={berichten} aria-label={nieuw ? nieuw + (nieuw === 1 ? ' nieuw bericht' : ' nieuwe berichten') : 'Berichten'} title="Berichten" class="rond"><img src={beeld('icoon-tekstballon-bruin')} alt="" style="width: 26px; height: 24px; object-fit: contain" />{nieuw > 0 && <span class="teller">{nieuw > 9 ? '9+' : nieuw}</span>}</button>
         <button type="button" onClick={() => ga('profiel')} aria-label="Jouw profiel" style="width: 48px; height: 48px; padding: 0; border: 3px solid #ffffff; border-radius: 24px; overflow: hidden; background: #e2eff3">{g.foto ? <img src={g.foto} alt="" style="width: 100%; height: 100%; object-fit: cover; display: block" /> : <img src={beeld('pion-' + g.pion)} alt="" style="width: 38px; height: 38px; margin: 2px; object-fit: contain; display: block" />}</button>
       </div>
@@ -181,7 +181,7 @@ export function Gsm() {
     <main style={`background: ${tab === 'start' ? 'transparent' : '#ffffff'}`}>
       {tab === 'installeren' ? <Installeren terug={() => ga('profiel')} /> : V($)}
       {tab === 'vriend' && <p style="padding: 0 20px 24px"><button type="button" class="link" onClick={$.vriendWeg.tik}>{$.vriendWeg.tekst}</button></p>}
-      {tab === 'start' && !isApp() && !localStorage.getItem('tip') && <section class="melding" style="margin: 0 20px 20px; background: #ffffff"><p style="font-weight: 700">Zet de app als icoon op je gsm, dan vind je hem altijd terug.</p><div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="vol" onClick={() => ga('installeren')}>Toon hoe</button><button type="button" class="rand" onClick={() => { localStorage.setItem('tip', '1'); set({}); }}>Niet nu</button></div></section>}
+      {tab === 'start' && !isApp() && !localStorage.getItem('tip') && <section class="melding" style="margin: 0 20px 20px; background: #ffffff"><p style="font-weight: 700; display: flex; align-items: center; gap: 12px"><img src={beeld('icoon-gsm-bruin')} alt="" style="height: 36px" />Zet de app als icoon op je gsm, dan vind je hem altijd terug.</p><div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="vol" onClick={() => ga('installeren')}>Toon hoe</button><button type="button" class="rand" onClick={() => { localStorage.setItem('tip', '1'); set({}); }}>Niet nu</button></div></section>}
     </main>
     {D.fout && <p role="alert" class="fout"><span>{D.fout}</span><button type="button" class="link" onClick={() => X.meld('')}>Sluit</button></p>}
     <nav aria-label="Hoofdmenu" style={`grid-template-columns: repeat(${NAV.length}, minmax(0, 1fr))`}>

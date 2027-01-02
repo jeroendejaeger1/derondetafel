@@ -1,7 +1,7 @@
 // Spelbeheer voor het bestuur: welke spellen hebben we, waar zijn ze, en klopt het met BoardGameGeek?
 import * as X from './data.js';
 import { U, set, veld, doe, zeker } from './ui.js';
-import { verklein, doosbeeld } from './beeld.js';
+import { beeld, verklein, doosbeeld } from './beeld.js';
 import { SpelVak } from './delen.jsx';
 import { ga } from './leden.jsx';
 import { wieLegtUit } from './uitleg.jsx';
@@ -108,7 +108,7 @@ const BSpV = ($) => <section style={VAK}>
   <Terug naar={$.naarBestuur} tekst="Terug naar bestuur" />
   <h1 style="font-size: 40px">Spelbeheer</h1>
   <Oud $={$} />
-  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><button type="button" class="vol groot" onClick={$.nieuw}>Nieuw spel</button><button type="button" class="rand groot" onClick={$.tel}>Kast tellen</button></div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><button type="button" class="vol groot" onClick={$.nieuw}>Nieuw spel</button><button type="button" class="rand groot" onClick={$.tel} style="display: flex; align-items: center; justify-content: center; gap: 8px"><img src={beeld('icoon-klembord-bruin')} alt="" style="height: 24px" />Kast tellen</button></div>
   <p style="color: #5b4a40; margin-top: -6px">{$.telInfo}</p>
   {$.verschil.n > 0 && <div class="melding"><p><strong>{$.verschil.n} {$.verschil.n === 1 ? 'verschil' : 'verschillen'} met BoardGameGeek</strong></p><button type="button" class="link" onClick={$.naarVerschil}>Bekijk</button></div>}
   {$.meld && <p role="status" style="font-weight: 700; color: #b02a51">{$.meld}</p>}
