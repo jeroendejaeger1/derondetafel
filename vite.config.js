@@ -8,7 +8,9 @@ export default defineConfig({
   build: { chunkSizeWarningLimit: 1200, assetsInlineLimit: 0 },
   plugins: [preact(), VitePWA({
     registerType: 'autoUpdate',
-    workbox: { globPatterns: ['**/*.{js,css,html,webp,png,woff2}'], globIgnores: ['**/flyer-*'] },
+    workbox: { globPatterns: ['**/*.{js,css,html,webp,png,woff2}'], globIgnores: ['**/flyer-*', '**/assets/[0-9]*.webp'],
+      // Spelbeelden (bestandsnaam = BGG-nummer) komen pas op de gsm als iemand ze bekijkt, en blijven dan bewaard.
+      runtimeCaching: [{ urlPattern: /\/assets\/\d+-[^/]+\.webp$/, handler: 'CacheFirst', options: { cacheName: 'spelbeelden', expiration: { maxEntries: 500 } } }] },
     manifest: {
       name: 'De Ronde Tafel', short_name: 'Ronde Tafel', lang: 'nl-BE', description: 'De app van spellenclub De Ronde Tafel',
       display: 'standalone', orientation: 'portrait', background_color: '#ffffff', theme_color: '#d3bda9',

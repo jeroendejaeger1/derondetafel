@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { PIONNEN, beeld, verklein } from './beeld.js';
+import { PIONNEN, doosKlein, beeld, verklein } from './beeld.js';
 import * as X from './data.js';
 import { doe } from './ui.js';
 
@@ -23,7 +23,7 @@ const snitStijl = ({ x, y, z }) => `width: 100%; height: 100%; object-fit: cover
 export const SpelImg = ({ src, snit = X.snitVan(src) }) => <img src={src} alt="" draggable={false} style={snitStijl(snit)} />;
 // Spel in een lijst: de hele doos als we die hebben, anders de tekening of een letter in een zeshoek.
 export const SpelVak = ({ g, b, px }) => (g.doos
-  ? <span aria-hidden="true" class="doos" style={`width: ${b}px; height: ${b}px`}><img src={g.beeld} alt="" loading="lazy" draggable={false} /></span>
+  ? <span aria-hidden="true" class="doos" style={`width: ${b}px; height: ${b}px`}><img src={b > 110 ? g.beeld : doosKlein(g.id)} alt="" loading="lazy" draggable={false} /></span>
   : <span class="hex" aria-hidden="true" style={`width: ${b}px; height: ${Math.round(b * 118 / 136)}px; flex: none; display: grid; place-items: center; font-size: ${px}px; font-family: 'Londrina Solid', Impact, sans-serif; color: #ffffff; background: ${g.kleur}`}>{g.beeld && <SpelImg src={g.beeld} />}{g.letter}</span>);
 // Slepen verschuift het beeld, scrollen of de schuifbalk zoomt. De zeshoek blijft altijd gevuld.
 const perk = (v, a, b) => Math.min(b, Math.max(a, v));
